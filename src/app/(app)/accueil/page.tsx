@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
@@ -8,6 +9,10 @@ import { Button } from "@/components/ui/Button";
 export const metadata: Metadata = { title: "Accueil" };
 
 async function Greeting() {
+  // Exclude from prerendering: supabase.auth.getClaims() reads Date.now()
+  // internally to check token expiry, which Cache Components flags.
+  await connection();
+
   const supabase = await createClient();
 
   // The proxy already guards this route; this is defense in depth.

@@ -12,6 +12,14 @@ escalade : notification → WhatsApp/SMS → appel).
   - Le middleware s'appelle désormais **`proxy`** : `src/proxy.ts` (runtime Node.js).
   - `cacheComponents: true` : toute lecture de données runtime (`cookies()`, Supabase
     côté serveur) doit être dans un composant enveloppé par `<Suspense>`.
+  - **Règle « Blocking Route » / `Date.now()`** : tout Server Component qui appelle
+    Supabase côté serveur (`createClient()` de `@/lib/supabase/server`, `getClaims()`,
+    requêtes) ou utilise `Date.now()`, `new Date()`, `Math.random()`,
+    `crypto.randomUUID()` doit commencer par `await connection()` (`import { connection }
+    from "next/server"`), **avant** tout autre code, et rester sous une frontière
+    `<Suspense>`. Raison : `getClaims()` lit `Date.now()` en interne pour vérifier
+    l'expiration du jeton. Exemple : `Greeting` dans `src/app/(app)/accueil/page.tsx`.
+    Non nécessaire dans les Server Actions, Route Handlers et le proxy.
 - **Tailwind CSS v4** : pas de `tailwind.config`, le thème est déclaré via `@theme`
   dans `src/app/globals.css`.
 - **Supabase** (PostgreSQL, Auth, Storage) via `@supabase/ssr`
