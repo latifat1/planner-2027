@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export type AuthFormState = {
@@ -17,27 +18,64 @@ function safeNext(value: FormDataEntryValue | null): string {
   return next.startsWith("/") && !next.startsWith("//") ? next : "/accueil";
 }
 
+/** In development only, prints the full Supabase error to the terminal. */
+function logAuthError(action: "signIn" | "signUp", error: AuthError) {
+  if (process.env.NODE_ENV !== "development") return;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  const cause =
+    error.cause instanceof Error
+      ? `${error.cause.name}: ${error.cause.message}`
+      : String(error.cause ?? "");
+
+  // Plain string so it stays readable in the terminal *and* in
+  // .next/dev/logs/next-development.log (which drops object fields).
+  console.error(
+    [
+      `[auth:${action}] ${error.name}`,
+      `  status:  ${error.status ?? "—"}`,
+      `  code:    ${error.code ?? "—"}`,
+      `  message: ${error.message}`,
+      `  cause:   ${cause || "—"}`,
+      // Config sanity check — never prints the values themselves.
+      `  env:     url ${url ? (/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ? "OK" : "FORMAT INATTENDU (attendu https://<ref>.supabase.co, sans /rest/v1)") : "MANQUANTE"}, ` +
+        `key ${key ? `présente (${key.length} car.${/\s|"/.test(key) ? ", contient espaces/guillemets !" : ""})` : "MANQUANTE"}`,
+    ].join("\n"),
+  );
+}
+
 /** Translates the most common Supabase Auth errors into French. */
-function translateAuthError(code: string | undefined, message: string): string {
-  switch (code) {
+function translateAuthError(error: AuthError): string {
+  switch (error.code) {
     case "invalid_credentials":
       return "E-mail ou mot de passe incorrect.";
     case "email_not_confirmed":
       return "Confirme d'abord ton adresse e-mail grâce au lien reçu.";
     case "user_already_exists":
     case "email_exists":
-      return "Un compte existe déjà avec cette adresse e-mail.";
+      return "Un compte existe déjà avec cette adresse e-mail. Essaie de te connecter.";
     case "weak_password":
-      return "Mot de passe trop faible : au moins 8 caractères.";
-    case "over_request_rate_limit":
+      return "Mot de passe trop faible : utilise au moins 8 caractères, en mélangeant lettres et chiffres.";
     case "over_email_send_rate_limit":
+      return "Limite d'envoi d'e-mails atteinte. Réessaie dans environ une heure.";
+    case "over_request_rate_limit":
       return "Trop de tentatives. Réessaie dans quelques minutes.";
     case "signup_disabled":
       return "Les inscriptions sont temporairement fermées.";
-    default:
-      console.error("[auth]", code, message);
-      return "Une erreur est survenue. Réessaie dans un instant.";
+    case "unexpected_failure":
+      // e.g. "Database error saving new user" (signup trigger failed)
+      return "Erreur de base de données : ton compte n'a pas pu être créé. Réessaie plus tard.";
   }
+
+  // Some errors come without a code: fall back on the message.
+  if (/database error/i.test(error.message)) {
+    return "Erreur de base de données : ton compte n'a pas pu être créé. Réessaie plus tard.";
+  }
+  if (/rate limit/i.test(error.message)) {
+    return "Limite d'envoi d'e-mails atteinte. Réessaie dans environ une heure.";
+  }
+  return "Une erreur est survenue. Réessaie dans un instant.";
 }
 
 export async function signIn(
@@ -55,7 +93,8 @@ export async function signIn(
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: translateAuthError(error.code, error.message), values: { email } };
+    logAuthError("signIn", error);
+    return { error: translateAuthError(error), values: { email } };
   }
 
   redirect(safeNext(formData.get("next")));
@@ -88,7 +127,21 @@ export async function signUp(
   });
 
   if (error) {
-    return { error: translateAuthError(error.code, error.message), values };
+    logAuthError("signUp", error);
+    return { error: translateAuthError(error), values };
+  }
+
+  // With e-mail confirmation ON, Supabase does not return an error for an
+  // already-registered address (anti-enumeration): it returns a user with
+  // no identities instead.
+  if (data.user && data.user.identities?.length === 0) {
+    if (process.env.NODE_ENV === "development") {
+      console.error("[auth:signUp] user already registered (empty identities)", { email });
+    }
+    return {
+      error: "Un compte existe déjà avec cette adresse e-mail. Essaie de te connecter.",
+      values,
+    };
   }
 
   // Email confirmation disabled → user is signed in immediately.
