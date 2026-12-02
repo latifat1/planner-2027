@@ -3,20 +3,14 @@ import { connection } from "next/server";
 import { getViewer } from "@/lib/profile";
 import { zonedToday } from "@/lib/dates";
 import { ProfileCard } from "./ProfileCard";
+import { DEFAULT_WORDS, getVisionBoard } from "@/lib/vision";
+import { TILE_BG } from "@/lib/goals";
 
-const VISION_BUCKET = "vision";
 const MAX_TILES = 6;
 
-type Tile = { id: string; word: string; imageUrl: string | null };
+type Tile = { id: string; word: string; imageUrl: string | null; bg?: string };
 
-const DEFAULT_TILES: Tile[] = [
-  "Travail",
-  "Sport",
-  "Argent",
-  "Lecture",
-  "Prière",
-  "Meilleure version de moi",
-].map((word) => ({ id: word, word, imageUrl: null }));
+const DEFAULT_TILES: Tile[] = DEFAULT_WORDS.map((word) => ({ id: word, word, imageUrl: null }));
 
 // Background colors for tiles without an image (cycled).
 const TILE_COLORS = ["bg-umber", "bg-ink", "bg-moss", "bg-taupe", "bg-slate", "bg-clay-dark"];
@@ -32,39 +26,16 @@ const LAYOUTS: Record<number, string[]> = {
   6: ["col-span-2", "col-span-1", "col-span-1", "col-span-1", "col-span-1", "col-span-2"],
 };
 
-const isExternal = (url: string) => /^https?:\/\//i.test(url);
-
+/** First tiles of the board (shared loader, images signed in one call). */
 async function loadTiles(): Promise<Tile[]> {
-  const { supabase, userId } = await getViewer();
-  const { data: items } = await supabase
-    .from("vision_items")
-    .select("id, type, content, media_url")
-    .eq("user_id", userId)
-    .order("z_index", { ascending: false })
-    .order("created_at", { ascending: true })
-    .limit(MAX_TILES);
-
-  if (!items?.length) return DEFAULT_TILES;
-
-  // Batch-sign private Storage images in one call.
-  const storagePaths = items
-    .filter((i) => i.type === "image" && i.media_url && !isExternal(i.media_url))
-    .map((i) => i.media_url as string);
-  const signed = new Map<string, string>();
-  if (storagePaths.length) {
-    const { data } = await supabase.storage
-      .from(VISION_BUCKET)
-      .createSignedUrls(storagePaths, 60 * 60);
-    data?.forEach((s) => s.path && s.signedUrl && signed.set(s.path, s.signedUrl));
-  }
-
-  return items.map((i) => {
-    let imageUrl: string | null = null;
-    if (i.type === "image" && i.media_url) {
-      imageUrl = isExternal(i.media_url) ? i.media_url : (signed.get(i.media_url) ?? null);
-    }
-    return { id: i.id, word: i.content?.trim() ?? "", imageUrl };
-  });
+  const items = await getVisionBoard();
+  if (!items.length) return DEFAULT_TILES;
+  return items.slice(0, MAX_TILES).map((i) => ({
+    id: i.id,
+    word: i.word,
+    imageUrl: i.imageUrl,
+    bg: i.color ? TILE_BG[i.color] : undefined,
+  }));
 }
 
 function Mosaic({ tiles }: { tiles: Tile[] }) {
@@ -74,7 +45,7 @@ function Mosaic({ tiles }: { tiles: Tile[] }) {
       {tiles.map((tile, i) => (
         <div
           key={tile.id}
-          className={`relative min-h-0 overflow-hidden ${layout[i]} ${tile.imageUrl ? "bg-slate" : TILE_COLORS[i % TILE_COLORS.length]}`}
+          className={`relative min-h-0 overflow-hidden ${layout[i]} ${tile.imageUrl ? "bg-slate" : (tile.bg ?? TILE_COLORS[i % TILE_COLORS.length])}`}
         >
           {tile.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- signed / external URL

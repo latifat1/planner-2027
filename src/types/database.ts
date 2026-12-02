@@ -48,12 +48,15 @@ export type Goal = {
   target_date: string | null;
 } & Timestamps;
 
+export type TileColor = "clay" | "sage" | "ocean" | "umber" | "taupe" | "moss" | "slate" | "ink";
+
 export type VisionItem = {
   id: string;
   user_id: string;
   type: VisionItemType;
   content: string | null;
   media_url: string | null;
+  color: TileColor | null;
   pos_x: number;
   pos_y: number;
   width: number;

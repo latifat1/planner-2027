@@ -4,6 +4,8 @@ import { useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { ImageValidationError, prepareAvatar } from "@/lib/image";
 import { saveAvatarPath } from "@/app/(app)/profile-actions";
+import { userError } from "@/lib/errors";
+import { ensureFreshSession } from "@/lib/supabase/session";
 import { UserIcon } from "@/components/icons";
 import { buttonClasses } from "@/components/ui/Button";
 
@@ -43,6 +45,7 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
       // Unique name per upload so no cache can serve the previous photo.
       const path = `${userId}/avatar-${Date.now()}.${prepared.ext}`;
       const supabase = createClient();
+      await ensureFreshSession(supabase); // absorbs local clock skew
       const { error: uploadError } = await supabase.storage
         .from(AVATAR_BUCKET)
         .upload(path, prepared.blob, {
@@ -55,7 +58,7 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
         if (process.env.NODE_ENV === "development") {
           console.error("[avatar:upload]", uploadError);
         }
-        setError("L'envoi de la photo a échoué. Vérifie ta connexion et réessaie.");
+        setError(userError("L'envoi de la photo a échoué. Vérifie ta connexion et réessaie.", uploadError));
         return;
       }
 

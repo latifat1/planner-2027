@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { userError } from "@/lib/errors";
 
 export type TaskActionResult = { error?: string };
 
@@ -29,7 +30,7 @@ export async function toggleTask(taskId: string, isDone: boolean): Promise<TaskA
     if (process.env.NODE_ENV === "development" && error) {
       console.error("[tasks:toggle]", error.code, error.message);
     }
-    return { error: "La tâche n'a pas pu être mise à jour." };
+    return { error: userError("La tâche n'a pas pu être mise à jour.", error) };
   }
 
   refresh();

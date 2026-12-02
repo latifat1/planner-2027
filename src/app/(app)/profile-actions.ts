@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { AVATAR_BUCKET } from "@/lib/profile";
 import type { Profile } from "@/types/database";
+import { userError } from "@/lib/errors";
 
 export type ActionResult = { error?: string; value?: string | null };
 
@@ -48,7 +49,7 @@ export async function updateProfileField(
     if (process.env.NODE_ENV === "development") {
       console.error(`[profile:update ${field}]`, error.code, error.message);
     }
-    return { error: "L'enregistrement a échoué. Réessaie." };
+    return { error: userError("L'enregistrement a échoué. Réessaie.", error) };
   }
 
   // Refresh server components that show this data (header, banner…).
@@ -84,7 +85,7 @@ export async function saveAvatarPath(path: string): Promise<ActionResult> {
     if (process.env.NODE_ENV === "development") {
       console.error("[profile:avatar]", error.code, error.message);
     }
-    return { error: "La photo n'a pas pu être enregistrée. Réessaie." };
+    return { error: userError("La photo n'a pas pu être enregistrée. Réessaie.", error) };
   }
 
   // Remove the previous file only once the new one is saved.

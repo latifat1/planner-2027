@@ -1,5 +1,5 @@
 /**
- * Seeds the TEST account with sample goals, tasks and reminders.
+ * Seeds the TEST account with sample goals, tasks, reminders and vision items.
  *
  *   npm run seed:test
  *
@@ -7,11 +7,15 @@
  *   git-ignored. Supabase URL/key: .env.local.
  * - Signs in as the test user with the public anon key, so RLS applies:
  *   the script can only ever touch that account's rows.
- * - Idempotent: deletes the test account's goals, tasks and reminders,
- *   then recreates them. Vision items are left empty (default mosaic).
+ * - Idempotent: deletes the test account's goals, tasks, reminders, vision items
+ *   and its files in the "vision" bucket, then recreates them.
+ * - Demo images are plain gradient PNGs generated here (no dependency).
+ * - Requires the vision_items.color migration (20261203000000).
  * - Dates are relative to "today" in the profile timezone (Africa/Abidjan = UTC).
  */
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/types/database";
 
@@ -49,7 +53,13 @@ const nextIsoWeekday = (isoDay: number) => {
 };
 
 // --- Reset ------------------------------------------------------------------
-for (const table of ["reminders", "tasks", "goals"] as const) {
+{
+  const { data: files } = await supabase.storage.from("vision").list(userId, { limit: 1000 });
+  if (files?.length) {
+    await supabase.storage.from("vision").remove(files.map((f) => `${userId}/${f.name}`));
+  }
+}
+for (const table of ["vision_items", "reminders", "tasks", "goals"] as const) {
   const { error } = await supabase.from(table).delete().eq("user_id", userId);
   if (error) throw new Error(`Suppression ${table} : ${error.message}`);
 }
@@ -69,10 +79,10 @@ for (const table of ["reminders", "tasks", "goals"] as const) {
 
 // --- Goals --------------------------------------------------------------------
 const goalRows = [
-  { area: "Carrière", title: "Lancer mon planner", progress: 18 },
-  { area: "Finances", title: "Épargner 1 mois de salaire", progress: 30 },
-  { area: "Santé", title: "Sport 3×/semaine", progress: 5 },
-  { area: "Lecture", title: "Lire 24 livres", progress: 12 },
+  { area: "Travail", title: "Lancer mon planner", progress: 18 },
+  { area: "Argent", title: "Épargner 1 mois de salaire", progress: 30 },
+  { area: "Sport", title: "Sport 3×/semaine", progress: 5 },
+  { area: "Développement perso", title: "Lire 24 livres", progress: 12 },
   { area: "Spiritualité", title: "Prier chaque matin", progress: 40 },
 ].map((g) => ({ ...g, user_id: userId, target_date: "2027-12-31" }));
 
@@ -151,7 +161,123 @@ const reminderRows = reminderBase.map((r) => ({
   if (error) throw new Error(`Rappels : ${error.message}`);
 }
 
+// --- Vision board ----------------------------------------------------------------
+
+/** Minimal PNG encoder: vertical gradient between two RGB colors. */
+function gradientPng(width: number, height: number, from: number[], to: number[]): Buffer {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc32 = (buf: Buffer) => {
+    let c = 0xffffffff;
+    for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, "ascii"), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body));
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 2; // RGB
+  const raw = Buffer.alloc((width * 3 + 1) * height);
+  for (let y = 0; y < height; y++) {
+    const t = y / (height - 1);
+    const rgb = from.map((f, i) => Math.round(f + (to[i] - f) * t));
+    const row = y * (width * 3 + 1);
+    for (let x = 0; x < width; x++) raw.set(rgb, row + 1 + x * 3);
+  }
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(raw)),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+async function uploadDemoImage(from: number[], to: number[]): Promise<string> {
+  const path = `${userId}/${randomUUID()}.png`;
+  const { error } = await supabase.storage
+    .from("vision")
+    .upload(path, gradientPng(800, 600, from, to), { contentType: "image/png" });
+  if (error) throw new Error(`Image de démo : ${error.message}`);
+  return path;
+}
+
+type VisionInsert = Database["public"]["Tables"]["vision_items"]["Insert"];
+const visionBase: Omit<VisionInsert, "user_id" | "z_index">[] = [
+  {
+    type: "image",
+    content: "Détermination",
+    media_url: await uploadDemoImage([58, 68, 72], [31, 42, 46]),
+    goal_id: goalId("Lancer mon planner"),
+    target_date: "2027-01-15",
+  },
+  {
+    type: "note",
+    content: "Travail",
+    color: "umber",
+    goal_id: goalId("Lancer mon planner"),
+  },
+  {
+    type: "video",
+    content: "Inspiration",
+    media_url: "https://www.youtube.com/watch?v=jNQXAC9IVRw", // "Me at the zoo"
+  },
+  {
+    type: "note",
+    content: "Sport",
+    color: "ink",
+    goal_id: goalId("Sport 3×/semaine"),
+    target_date: "2027-03-01",
+  },
+  {
+    type: "image",
+    content: "Argent",
+    media_url: await uploadDemoImage([74, 99, 85], [47, 107, 90]),
+    goal_id: goalId("Épargner 1 mois de salaire"),
+    target_date: "2027-12-01",
+  },
+  {
+    type: "link",
+    content: "Mon inspiration",
+    media_url: "https://www.wikipedia.org/",
+    color: "ocean",
+  },
+  {
+    type: "note",
+    content: "En 2027, je construis ce que j'ai toujours voulu créer.",
+    color: "clay",
+  },
+];
+
+// Bulk insert: missing keys become NULL (not the column default), so set them all.
+const visionRows: VisionInsert[] = visionBase.map((v, i) => ({
+  content: null,
+  media_url: null,
+  color: null,
+  goal_id: null,
+  target_date: null,
+  ...v,
+  user_id: userId,
+  z_index: i + 1,
+}));
+
+{
+  const { error } = await supabase.from("vision_items").insert(visionRows);
+  if (error) throw new Error(`Vision board : ${error.message}`);
+}
+
 await supabase.auth.signOut();
 console.log(
-  `OK : ${goalRows.length} objectifs, ${taskRows.length} tâches, ${reminderRows.length} rappels.`,
+  `OK : ${goalRows.length} objectifs, ${taskRows.length} tâches, ${reminderRows.length} rappels, ` +
+    `${visionRows.length} éléments de vision board.`,
 );

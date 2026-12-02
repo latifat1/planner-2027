@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
+import { shouldRefresh } from "./session";
 
 // "/auth/confirmation" receives the e-mail confirmation link (user not signed in yet).
 const PUBLIC_PATHS = ["/", "/connexion", "/inscription", "/auth/confirmation"];
@@ -44,6 +45,12 @@ export async function updateSession(request: NextRequest) {
   // triggers the token refresh and verifies the JWT.
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims?.sub);
+
+  // Refresh early to absorb local clock skew (see src/lib/supabase/session.ts).
+  // New cookies go to this request (Server Components / Actions) and the browser.
+  if (isLoggedIn && shouldRefresh(data?.claims?.exp)) {
+    await supabase.auth.refreshSession();
+  }
 
   const { pathname, search } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.includes(pathname);
