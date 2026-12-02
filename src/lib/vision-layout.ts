@@ -1,9 +1,9 @@
-// Vision board layout math, in PERCENTAGES of a 16:10 canvas.
+// Vision board layout math, in PERCENTAGES of a 16:9 canvas.
 // Pure functions shared by the browser, Server Actions and the seed script.
 
 export type Rect = { x: number; y: number; w: number; h: number };
 
-export const CANVAS_RATIO = 16 / 10;
+export const CANVAS_RATIO = 16 / 9;
 export const MIN_W = 10; // % of canvas width
 export const MIN_H = 12; // % of canvas height
 const GAP = 1; // % gutter in mosaic templates
@@ -64,7 +64,7 @@ export function mosaicLayout(n: number): Rect[] {
   if (t) {
     ({ cols, rows, cells } = t);
   } else {
-    // Grid with roughly square cells on a 16:10 canvas.
+    // Grid with roughly square cells on a 16:9 canvas.
     cols = Math.ceil(Math.sqrt(n * CANVAS_RATIO));
     rows = Math.ceil(n / cols);
     cells = Array.from({ length: n }, (_, i) => [i % cols, Math.floor(i / cols), 1, 1]);

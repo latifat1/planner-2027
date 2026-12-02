@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { getViewer } from "@/lib/profile";
 import { parseVideoUrl, videoThumbnail, type ParsedVideo } from "@/lib/video";
+import { isValidRect, mosaicLayout } from "@/lib/vision-layout";
 import type { Goal, TileColor, VisionItem, VisionItemType } from "@/types/database";
 
 export const VISION_BUCKET = "vision";
@@ -20,7 +21,7 @@ export type VisionTile = {
   /** Raw media_url: Storage path (image), video URL, link URL. */
   mediaUrl: string | null;
   video: ParsedVideo | null;
-  /** Layout in % of the 16:10 canvas, and stacking order. */
+  /** Layout in % of the 16:9 canvas, and stacking order. */
   x: number;
   y: number;
   w: number;
@@ -57,7 +58,14 @@ export const getVisionBoard = cache(async (): Promise<VisionTile[]> => {
     urls?.forEach((u) => u.path && u.signedUrl && signed.set(u.path, u.signedUrl));
   }
 
-  return items.map((i) => {
+  // Defensive: rows with an invalid layout (e.g. legacy pixel values 0/0/200/200
+  // before the percent_layout migration) are displayed in the mosaic layout
+  // instead of covering the whole canvas. Saving a move stores valid values.
+  const fallback = mosaicLayout(items.length);
+
+  return items.map((i, index) => {
+    const stored = { x: i.pos_x, y: i.pos_y, w: i.width, h: i.height };
+    const rect = isValidRect(stored) ? stored : fallback[index];
     const video = i.type === "video" && i.media_url ? parseVideoUrl(i.media_url) : null;
     let imageUrl: string | null = null;
     if (i.type === "image" && i.media_url) {
@@ -75,10 +83,7 @@ export const getVisionBoard = cache(async (): Promise<VisionTile[]> => {
       imageUrl,
       mediaUrl: i.media_url,
       video,
-      x: i.pos_x,
-      y: i.pos_y,
-      w: i.width,
-      h: i.height,
+      ...rect,
       z: i.z_index,
     };
   });

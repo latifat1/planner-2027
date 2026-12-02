@@ -114,7 +114,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "g
           <div
             className={`pointer-events-none absolute inset-0 flex flex-col items-center p-4 text-center ${
               // Video: word at the bottom so it never sits under the play button.
-              tile.type === "video" ? "justify-end pb-10" : "justify-center"
+              tile.type === "video" ? (canvas ? "justify-end pb-[6%]" : "justify-end pb-10") : "justify-center"
             }`}
           >
             {tile.type === "note" && !isShortWord ? (
@@ -150,7 +150,10 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "g
               type="button"
               onClick={() => setPlaying(true)}
               aria-label={`Lire la vidéo${tile.word ? ` : ${tile.word}` : ""}`}
-              className="no-drag absolute top-1/2 left-1/2 z-10 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream/95 pl-0.5 text-ink shadow-md transition hover:scale-105"
+              className={`${NO_DRAG} absolute left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream/95 pl-0.5 text-ink shadow-md transition hover:scale-105 ${
+                // Canvas: scales with the tile and sits higher, so the word fits below.
+                canvas ? "top-[38%] size-[clamp(1.75rem,16cqw,3rem)]" : "top-1/2 size-12"
+              }`}
             >
               <PlayIcon />
             </button>

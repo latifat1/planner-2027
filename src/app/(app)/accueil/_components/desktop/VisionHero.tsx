@@ -30,13 +30,13 @@ function DefaultMosaic() {
 
 /**
  * The user's composition, read-only: same % positions as the /vision canvas.
- * The 16:10 canvas is fitted ("contain") in the zone so nothing is cropped.
+ * The 16:9 canvas is fitted ("contain") in the zone so nothing is cropped.
  */
 function Composition({ tiles }: { tiles: VisionTile[] }) {
   return (
-    // Size container: the canvas width = min(zone width, zone height × 1.6).
+    // Size container: the canvas width = min(zone width, zone height × 16/9).
     <div className="flex size-full items-center justify-center [container-type:size]">
-      <div className="relative isolate aspect-[16/10] w-[min(100cqw,160cqh)] overflow-hidden rounded-[14px] bg-sand/10">
+      <div className="relative isolate aspect-[16/9] w-[min(100cqw,177.78cqh)] overflow-hidden rounded-[14px] bg-sand/10">
         {tiles.map((tile, i) => (
           <div
             key={tile.id}

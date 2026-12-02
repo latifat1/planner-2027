@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { VisionTile } from "@/lib/vision";
 import type { VisionItemType } from "@/types/database";
 import { Sheet } from "@/components/ui/Sheet";
@@ -10,6 +10,7 @@ import { Tile } from "./Tile";
 import { FreeCanvas } from "./FreeCanvas";
 import { applyMosaicLayout } from "../actions";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { CloseIcon, ExpandIcon, InfoIcon } from "@/components/icons";
 
 // Repeating span pattern reproducing docs/maquette/vision-board.png:
 // tall, wide, tall, normal, normal, tall, wide, tall.
@@ -87,6 +88,48 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
           ? "Modèle mosaïque"
           : "Que veux-tu ajouter ?";
 
+  // ------------------------------------------------------------ fullscreen
+  // Fullscreen API when available; otherwise a fixed overlay (same layout).
+  const fullscreenRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+
+  async function enterFullscreen() {
+    setFullscreen(true);
+    try {
+      await fullscreenRef.current?.requestFullscreen?.();
+    } catch {
+      // Not allowed / not supported: the overlay alone is the fallback.
+    }
+  }
+
+  function exitFullscreen() {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    setFullscreen(false);
+  }
+
+  useEffect(() => {
+    if (!fullscreen) return;
+    // Native fullscreen: Escape exits it → leave our mode too.
+    const onChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    // Overlay fallback: Escape exits (unless a panel is open: it closes first).
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || document.fullscreenElement) return;
+      if (document.querySelector("dialog[open]")) return;
+      setFullscreen(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("keydown", onKey);
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden"; // no page scroll behind the overlay
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = previousOverflow;
+    };
+  }, [fullscreen]);
+
   function applyMosaic() {
     setMosaicError(undefined);
     startMosaic(async () => {
@@ -96,29 +139,67 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
     });
   }
 
+  const addButtons = (Object.keys(TYPE_LABELS) as VisionItemType[]).map((type) => (
+    <button
+      key={type}
+      type="button"
+      onClick={() => setPanel({ kind: "add", type })}
+      className={buttonClasses("dark", "lg:px-4 lg:py-2")}
+    >
+      + {TYPE_LABELS[type]}
+    </button>
+  ));
+
+  const mosaicButton = tiles.length > 1 && (
+    <button
+      type="button"
+      onClick={() => setPanel({ kind: "mosaic" })}
+      className={buttonClasses("secondary", "lg:px-4 lg:py-2")}
+    >
+      Modèle mosaïque
+    </button>
+  );
+
   return (
     <>
-      {/* Toolbar */}
+      {/* Toolbar. lg+: compact single line with the page title (the page
+          header is hidden there) and the help text in a tooltip. */}
       <div className="flex flex-wrap items-center gap-2">
-        {(Object.keys(TYPE_LABELS) as VisionItemType[]).map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => setPanel({ kind: "add", type })}
-            className={buttonClasses("dark")}
-          >
-            + {TYPE_LABELS[type]}
-          </button>
-        ))}
-        {tiles.length > 1 && (
-          <button
-            type="button"
-            onClick={() => setPanel({ kind: "mosaic" })}
-            className={buttonClasses("secondary", "hidden md:ml-auto md:inline-flex")}
-          >
-            Modèle mosaïque
-          </button>
-        )}
+        <h1 className="mr-3 hidden text-3xl font-semibold text-ink lg:block xl:text-4xl">Vision 2027</h1>
+        {addButtons}
+        <div className="hidden items-center gap-2 md:ml-auto md:flex">
+          {mosaicButton}
+          <span className="group relative hidden lg:inline-flex">
+            <button
+              type="button"
+              aria-describedby="vision-help"
+              aria-label="Aide"
+              className="flex size-10 items-center justify-center rounded-full text-stone transition hover:bg-sand hover:text-ink"
+            >
+              <InfoIcon />
+            </button>
+            <span
+              id="vision-help"
+              role="tooltip"
+              className="invisible absolute top-full right-0 z-40 mt-2 w-72 rounded-field bg-ink px-4 py-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+            >
+              Glisse pour placer · coin blanc pour agrandir · clic pour modifier ·
+              flèches du clavier pour déplacer l&apos;élément sélectionné. Chaque élément peut
+              porter un mot, un objectif lié et une date cible.
+            </span>
+          </span>
+          {tiles.length > 0 && (
+            <button
+              type="button"
+              onClick={enterFullscreen}
+              aria-label="Plein écran"
+              title="Plein écran"
+              className="flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-clay hover:text-clay-dark"
+            >
+              <ExpandIcon />
+            </button>
+          )}
+        </div>
       </div>
 
       {tiles.length > 0 ? (
@@ -140,12 +221,33 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
             </div>
           </div>
 
-          {/* Tablet & desktop: free canvas. */}
-          <div className="hidden md:block">
+          {/* Tablet & desktop: free canvas (also the fullscreen element). */}
+          <div
+            ref={fullscreenRef}
+            className={
+              fullscreen
+                ? "fixed inset-0 z-50 flex flex-col gap-3 bg-cream p-4 pt-3"
+                : "hidden md:block"
+            }
+          >
+            {fullscreen && (
+              <div className="flex flex-wrap items-center justify-center gap-2 self-center rounded-full bg-white/95 p-1.5 shadow-lg">
+                {addButtons}
+                {mosaicButton}
+                <button
+                  type="button"
+                  onClick={exitFullscreen}
+                  className={buttonClasses("ghost", "lg:px-4 lg:py-2")}
+                >
+                  <CloseIcon width={16} height={16} /> Quitter
+                </button>
+              </div>
+            )}
             <FreeCanvas
               tiles={tiles}
               goalTitle={goalTitle}
               onEdit={(tile) => setPanel({ kind: "edit", tile })}
+              fit={fullscreen ? "fill" : "page"}
             />
           </div>
         </>

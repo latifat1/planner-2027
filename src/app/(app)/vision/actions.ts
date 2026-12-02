@@ -325,7 +325,7 @@ export async function deleteVisionItem(id: string): Promise<ActionResult> {
 }
 
 // ===========================================================================
-// Free canvas layout (% of a 16:10 canvas)
+// Free canvas layout (% of a 16:9 canvas)
 // ===========================================================================
 
 export type LayoutInput = { x: number; y: number; w: number; h: number; z: number };

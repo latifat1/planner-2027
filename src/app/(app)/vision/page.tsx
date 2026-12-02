@@ -43,8 +43,10 @@ function BoardSkeleton() {
 
 export default function VisionPage() {
   return (
-    <main className="flex flex-col gap-5 pb-8 lg:gap-6">
-      <header className="flex items-start justify-between gap-4">
+    // data-wide: the (app) layout drops its 1280px max width for this page (lg+).
+    // lg+: this header is hidden; the title sits on the board toolbar line.
+    <main data-wide className="flex flex-col gap-5 pb-8 lg:gap-4">
+      <header className="flex items-start justify-between gap-4 lg:hidden">
         <div>
           <p className="text-xs font-medium tracking-[0.2em] text-stone uppercase">
             Ma boussole pour l&apos;année
@@ -59,7 +61,7 @@ export default function VisionPage() {
         </Link>
       </header>
 
-      <p className="-mt-2 text-sm text-stone">
+      <p className="-mt-2 text-sm text-stone lg:hidden">
         <span className="md:hidden">Touche un élément pour le modifier</span>
         <span className="hidden md:inline">Glisse pour placer · coin blanc pour agrandir · clic pour modifier</span>
         {" "}· chaque élément peut porter un mot, un objectif lié et une date cible

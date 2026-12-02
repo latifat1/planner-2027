@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Rnd } from "react-rnd";
 import type { VisionTile } from "@/lib/vision";
-import { MIN_H, MIN_W, clampRect, type Rect } from "@/lib/vision-layout";
+import { CANVAS_RATIO, MIN_H, MIN_W, clampRect, type Rect } from "@/lib/vision-layout";
 import { updateItemLayout } from "../actions";
 import { NO_DRAG, Tile } from "./Tile";
 
@@ -11,6 +11,8 @@ type Box = Rect & { z: number };
 type Layout = Record<string, Box>;
 
 const CLICK_TOLERANCE_PX = 4;
+/** Below this the canvas would be unusable: let the page scroll instead. */
+const MIN_CANVAS_WIDTH = 480;
 const KEYBOARD_SAVE_DELAY_MS = 500;
 
 const toLayout = (tiles: VisionTile[]): Layout =>
@@ -20,14 +22,19 @@ type FreeCanvasProps = {
   tiles: VisionTile[];
   goalTitle: (goalId: string | null) => string | undefined;
   onEdit: (tile: VisionTile) => void;
+  /**
+   * "page": fit under the page header, in the visible height.
+   * "fill": fill the parent box (fullscreen mode).
+   */
+  fit?: "page" | "fill";
 };
 
 /**
- * Free 16:10 canvas (md+): drag to move, bottom-right corner to resize.
+ * Free 16:9 canvas (md+): drag to move, bottom-right corner to resize.
  * Positions are % of the canvas, so the composition is identical on every screen.
  * One save per gesture (optimistic, rolled back on failure).
  */
-export function FreeCanvas({ tiles, goalTitle, onEdit }: FreeCanvasProps) {
+export function FreeCanvas({ tiles, goalTitle, onEdit, fit = "page" }: FreeCanvasProps) {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -59,6 +66,39 @@ export function FreeCanvas({ tiles, goalTitle, onEdit }: FreeCanvasProps) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  // Full available width; only narrower (and centered) when the visible height
+  // is really short: max width = available height × 16/9.
+  // "page": available height = viewport − canvas top − bottom reserve.
+  // "fill": the frame's own box (fullscreen).
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [maxWidth, setMaxWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const compute = () => {
+      if (frame.offsetParent === null) return; // hidden (phone layout)
+      if (fit === "fill") {
+        setMaxWidth(Math.floor(Math.min(frame.clientWidth, frame.clientHeight * CANVAS_RATIO)));
+        return;
+      }
+      const top = frame.getBoundingClientRect().top + window.scrollY;
+      // Bottom reserve: layout padding (lg / xl) or the fixed bottom tab bar (< lg).
+      const reserve = window.innerWidth >= 1280 ? 32 : window.innerWidth >= 1024 ? 24 : 112;
+      const available = window.innerHeight - top - reserve;
+      setMaxWidth(Math.max(MIN_CANVAS_WIDTH, Math.floor(available * CANVAS_RATIO)));
+    };
+    // ResizeObserver fires once on observe (initial measure), then on width changes;
+    // the resize listener covers height-only window changes.
+    const observer = new ResizeObserver(compute);
+    observer.observe(document.documentElement);
+    observer.observe(frame);
+    window.addEventListener("resize", compute);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", compute);
+    };
+  }, [fit]);
 
   // Flush pending keyboard saves on unmount.
   useEffect(() => {
@@ -172,7 +212,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit }: FreeCanvasProps) {
   const ready = size.w > 0;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col gap-2 ${fit === "fill" ? "min-h-0 flex-1" : ""}`}>
       {error && (
         <p role="alert" className="rounded-field bg-clay/10 px-4 py-2 text-sm text-clay-dark">
           {error}
@@ -183,9 +223,14 @@ export function FreeCanvas({ tiles, goalTitle, onEdit }: FreeCanvasProps) {
       </p>
 
       <div
+        ref={frameRef}
+        className={`flex w-full justify-center ${fit === "fill" ? "min-h-0 flex-1 items-center" : ""}`}
+      >
+      <div
         ref={canvasRef}
         data-testid="vision-canvas"
-        className="relative isolate aspect-[16/10] w-full overflow-hidden rounded-card bg-sand"
+        style={{ aspectRatio: CANVAS_RATIO, ...(maxWidth ? { maxWidth } : {}) }}
+        className="relative isolate w-full overflow-hidden rounded-card bg-sand"
       >
         {ready &&
           tiles.map((tile, i) => {
@@ -242,6 +287,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit }: FreeCanvasProps) {
               </Rnd>
             );
           })}
+      </div>
       </div>
     </div>
   );
