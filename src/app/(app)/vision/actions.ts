@@ -6,6 +6,7 @@ import { isGoalArea, isTileColor } from "@/lib/goals";
 import { parseVideoUrl, videoUrlError } from "@/lib/video";
 import { VISION_BUCKET } from "@/lib/vision";
 import { userError } from "@/lib/errors";
+import { clampRect, findFreeSlot, isValidRect, mosaicLayout } from "@/lib/vision-layout";
 import type { TileColor, VisionItemType } from "@/types/database";
 
 export type ActionResult = { error?: string; id?: string; progress?: number };
@@ -230,14 +231,14 @@ export async function createVisionItem(input: VisionItemInput): Promise<ActionRe
   const v = validateItem(input, userId, true);
   if ("error" in v) return { error: v.error };
 
-  // Append at the end of the board.
-  const { data: top } = await supabase
+  // Place it in a free spot (no overlap) and on top of the stack.
+  const { data: existing } = await supabase
     .from("vision_items")
-    .select("z_index")
-    .eq("user_id", userId)
-    .order("z_index", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .select("pos_x, pos_y, width, height, z_index")
+    .eq("user_id", userId);
+  const rects = (existing ?? []).map((r) => ({ x: r.pos_x, y: r.pos_y, w: r.width, h: r.height }));
+  const slot = findFreeSlot(rects);
+  const topZ = Math.max(0, ...(existing ?? []).map((r) => r.z_index));
 
   const { data, error } = await supabase
     .from("vision_items")
@@ -245,7 +246,11 @@ export async function createVisionItem(input: VisionItemInput): Promise<ActionRe
       ...v.value,
       type: input.type,
       user_id: userId,
-      z_index: (top?.z_index ?? 0) + 1,
+      pos_x: slot.x,
+      pos_y: slot.y,
+      width: slot.w,
+      height: slot.h,
+      z_index: topZ + 1,
     })
     .select("id")
     .single();
@@ -316,6 +321,78 @@ export async function deleteVisionItem(id: string): Promise<ActionResult> {
     await removeOwnFile(supabase, userId, deleted.media_url);
   }
   refresh();
+  return {};
+}
+
+// ===========================================================================
+// Free canvas layout (% of a 16:10 canvas)
+// ===========================================================================
+
+export type LayoutInput = { x: number; y: number; w: number; h: number; z: number };
+
+/** Saves position, size and stacking order at the end of a drag/resize/keyboard move. */
+export async function updateItemLayout(id: string, input: LayoutInput): Promise<ActionResult> {
+  if (!UUID.test(id)) return { error: "Élément invalide." };
+  const z = Number(input?.z);
+  if (!Number.isInteger(z) || z < 0 || z > 1_000_000) return { error: "Position invalide." };
+  const rect = clampRect({ x: Number(input.x), y: Number(input.y), w: Number(input.w), h: Number(input.h) });
+  if (!isValidRect(rect)) return { error: "Position invalide." };
+
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: SESSION_EXPIRED };
+
+  const { data, error } = await supabase
+    .from("vision_items")
+    .update({ pos_x: rect.x, pos_y: rect.y, width: rect.w, height: rect.h, z_index: z })
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id");
+  if (error || !data?.length) {
+    if (error) logDev("item:layout", error);
+    return { error: userError("La position n'a pas pu être enregistrée.", error) };
+  }
+  refresh();
+  return { id };
+}
+
+/** "Modèle mosaïque": non-overlapping layout for all items, in z order. */
+export async function applyMosaicLayout(): Promise<ActionResult> {
+  const { supabase, userId } = await requireUser();
+  if (!userId) return { error: SESSION_EXPIRED };
+
+  const { data: items, error: readError } = await supabase
+    .from("vision_items")
+    .select("id")
+    .eq("user_id", userId)
+    .order("z_index", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (readError || !items) {
+    if (readError) logDev("mosaic:read", readError);
+    return { error: userError("La mosaïque n'a pas pu être appliquée.", readError) };
+  }
+
+  const layout = mosaicLayout(items.length);
+  const results = await Promise.all(
+    items.map((item, i) =>
+      supabase
+        .from("vision_items")
+        .update({
+          pos_x: layout[i].x,
+          pos_y: layout[i].y,
+          width: layout[i].w,
+          height: layout[i].h,
+          z_index: i + 1, // renumber 1..n
+        })
+        .eq("id", item.id)
+        .eq("user_id", userId),
+    ),
+  );
+  const failed = results.find((r) => r.error)?.error;
+  refresh();
+  if (failed) {
+    logDev("mosaic:update", failed);
+    return { error: userError("La mosaïque n'a été appliquée qu'en partie. Réessaie.", failed) };
+  }
   return {};
 }
 

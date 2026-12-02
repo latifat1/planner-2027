@@ -18,6 +18,8 @@ import { readFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/types/database";
+// .ts extension: this file runs directly with Node (type stripping).
+import { mosaicLayout } from "../src/lib/vision-layout.ts";
 
 process.loadEnvFile(".env.local");
 
@@ -260,7 +262,13 @@ const visionBase: Omit<VisionInsert, "user_id" | "z_index">[] = [
 ];
 
 // Bulk insert: missing keys become NULL (not the column default), so set them all.
+// Positions: the "Modèle mosaïque" layout, in % of the 16:10 canvas.
+const layout = mosaicLayout(visionBase.length);
 const visionRows: VisionInsert[] = visionBase.map((v, i) => ({
+  pos_x: layout[i].x,
+  pos_y: layout[i].y,
+  width: layout[i].w,
+  height: layout[i].h,
   content: null,
   media_url: null,
   color: null,

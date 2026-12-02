@@ -36,9 +36,19 @@ type TileProps = {
   goalTitle?: string;
   className?: string;
   onEdit: () => void;
+  /**
+   * "grid": the whole tile is an edit button (phones).
+   * "canvas": inside a draggable item; the parent decides click vs drag, and
+   * text scales with the tile width (container queries).
+   */
+  mode?: "grid" | "canvas";
 };
 
-export function Tile({ tile, index, goalTitle, className = "", onEdit }: TileProps) {
+// Controls that must not start a drag on the canvas (see FreeCanvas `cancel`).
+export const NO_DRAG = "no-drag";
+
+export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "grid" }: TileProps) {
+  const canvas = mode === "canvas";
   const [playing, setPlaying] = useState(false);
   const bg = tile.color ? TILE_BG[tile.color] : FALLBACK_BG[index % FALLBACK_BG.length];
   const hasImage = Boolean(tile.imageUrl);
@@ -52,7 +62,9 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
       : null;
 
   return (
-    <div className={`group relative min-h-0 overflow-hidden rounded-[14px] ${hasImage ? "bg-slate" : bg} ${className}`}>
+    <div
+      className={`group relative min-h-0 overflow-hidden rounded-[14px] ${canvas ? "@container size-full" : ""} ${hasImage ? "bg-slate" : bg} ${className}`}
+    >
       {playing && tile.video ? (
         <>
           <iframe
@@ -66,7 +78,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
             type="button"
             onClick={() => setPlaying(false)}
             aria-label="Fermer la vidéo"
-            className={`absolute top-2 right-2 z-10 ${iconButton}`}
+            className={`${NO_DRAG} absolute top-2 right-2 z-10 ${iconButton}`}
           >
             <CloseIcon width={16} height={16} />
           </button>
@@ -79,7 +91,8 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
               src={tile.imageUrl!}
               alt=""
               loading="lazy"
-              className="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              draggable={false}
+              className={`absolute inset-0 size-full object-cover ${canvas ? "" : "transition duration-500 group-hover:scale-[1.03]"}`}
             />
           )}
           <div
@@ -87,13 +100,15 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
             className={`absolute inset-0 ${hasImage ? "bg-gradient-to-t from-black/55 via-black/10 to-black/5" : ""}`}
           />
 
-          {/* Whole tile = edit button (other controls sit above it). */}
-          <button
-            type="button"
-            onClick={onEdit}
-            aria-label={`Modifier : ${label || "élément"}`}
-            className="absolute inset-0 z-0 cursor-pointer focus-visible:outline-offset-[-4px]"
-          />
+          {/* Grid: whole tile = edit button (other controls sit above it). */}
+          {!canvas && (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={`Modifier : ${label || "élément"}`}
+              className="absolute inset-0 z-0 cursor-pointer focus-visible:outline-offset-[-4px]"
+            />
+          )}
 
           {/* Content */}
           <div
@@ -103,12 +118,20 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
             }`}
           >
             {tile.type === "note" && !isShortWord ? (
-              <p className="font-display text-lg leading-snug text-white italic text-balance sm:text-xl">
+              <p
+                className={`font-display leading-snug text-white italic text-balance ${
+                  canvas ? "text-[clamp(0.7rem,7cqw,1.5rem)]" : "text-lg sm:text-xl"
+                }`}
+              >
                 {tile.word}
               </p>
             ) : (
               tile.word && (
-                <p className="text-2xl leading-tight font-extrabold text-white italic text-balance [text-shadow:0_2px_10px_rgb(0_0_0/0.35)] sm:text-3xl">
+                <p
+                  className={`leading-tight font-extrabold text-white italic text-balance [text-shadow:0_2px_10px_rgb(0_0_0/0.35)] ${
+                    canvas ? "text-[clamp(0.8rem,11cqw,2.25rem)]" : "text-2xl sm:text-3xl"
+                  }`}
+                >
                   {tile.word}
                 </p>
               )
@@ -127,7 +150,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
               type="button"
               onClick={() => setPlaying(true)}
               aria-label={`Lire la vidéo${tile.word ? ` : ${tile.word}` : ""}`}
-              className="absolute top-1/2 left-1/2 z-10 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream/95 pl-0.5 text-ink shadow-md transition hover:scale-105"
+              className="no-drag absolute top-1/2 left-1/2 z-10 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream/95 pl-0.5 text-ink shadow-md transition hover:scale-105"
             >
               <PlayIcon />
             </button>
@@ -141,7 +164,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Ouvrir ${tile.word || "le lien"} dans un nouvel onglet`}
-                className={iconButton}
+                className={`${NO_DRAG} ${iconButton}`}
               >
                 <ExternalIcon />
               </a>
@@ -151,7 +174,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit }: TilePro
               onClick={onEdit}
               aria-label={tile.type === "image" ? "Changer l'image" : "Modifier"}
               tabIndex={-1}
-              className={`${iconButton} opacity-90 md:opacity-0 md:group-hover:opacity-100`}
+              className={`${NO_DRAG} ${iconButton} opacity-90 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100`}
             >
               {tile.type === "image" ? <CameraIcon /> : <PencilIcon />}
             </button>

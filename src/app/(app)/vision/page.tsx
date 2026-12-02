@@ -60,8 +60,9 @@ export default function VisionPage() {
       </header>
 
       <p className="-mt-2 text-sm text-stone">
-        Clique sur un élément pour le modifier · chaque élément peut porter un mot, un
-        objectif lié et une date cible
+        <span className="md:hidden">Touche un élément pour le modifier</span>
+        <span className="hidden md:inline">Glisse pour placer · coin blanc pour agrandir · clic pour modifier</span>
+        {" "}· chaque élément peut porter un mot, un objectif lié et une date cible
       </p>
 
       <Suspense fallback={<BoardSkeleton />}>

@@ -20,6 +20,12 @@ export type VisionTile = {
   /** Raw media_url: Storage path (image), video URL, link URL. */
   mediaUrl: string | null;
   video: ParsedVideo | null;
+  /** Layout in % of the 16:10 canvas, and stacking order. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  z: number;
 };
 
 const isExternal = (url: string) => /^https?:\/\//i.test(url);
@@ -69,6 +75,11 @@ export const getVisionBoard = cache(async (): Promise<VisionTile[]> => {
       imageUrl,
       mediaUrl: i.media_url,
       video,
+      x: i.pos_x,
+      y: i.pos_y,
+      w: i.width,
+      h: i.height,
+      z: i.z_index,
     };
   });
 });
