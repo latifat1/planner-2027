@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Short screens (e.g. 1366×650 / 1366×768 laptops with browser chrome):
+   show fewer list items and tighter spacing. Full content needs ~840px. */
+@custom-variant short (@media (max-height: 840px));
+
 @theme {
   /* Colors */
   --color-cream: #fbf7f1;
@@ -11,6 +15,12 @@
   --color-clay-dark: #9e3f1e;
   --color-sage: #2f6b5a;
   --color-ocean: #3a5ba0;
+
+  /* Muted tones for the vision board mosaic */
+  --color-umber: #6b5a4c;
+  --color-taupe: #7a6a60;
+  --color-moss: #4a6355;
+  --color-slate: #3a4448;
 
   /* Fonts (CSS variables set by next/font in layout.tsx) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

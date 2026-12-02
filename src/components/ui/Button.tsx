@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "dark" | "secondary" | "ghost";
 
 const variants: Record<Variant, string> = {
   primary: "bg-clay text-white hover:bg-clay-dark",
+  dark: "bg-ink text-white hover:bg-ink/85",
   secondary: "border border-line bg-white text-ink hover:bg-sand",
   ghost: "text-clay-dark hover:bg-sand",
 };
