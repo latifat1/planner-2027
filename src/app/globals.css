@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-cream: #fbf7f1;
+  --color-ink: #1f2a2e;
+  --color-stone: #5b6468;
+  --color-sand: #f3ece2;
+  --color-line: #e6ded2;
+  --color-clay: #c2562f;
+  --color-clay-dark: #9e3f1e;
+  --color-sage: #2f6b5a;
+  --color-ocean: #3a5ba0;
+
+  /* Fonts (CSS variables set by next/font in layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* Radii */
+  --radius-field: 14px;
+  --radius-card: 20px;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-clay;
+  }
+}
