@@ -7,6 +7,8 @@ import { getGoals, getVisionBoard } from "@/lib/vision";
 import { ArrowLeftIcon } from "@/components/icons";
 import { VisionBoard } from "./_components/VisionBoard";
 import { GoalsSection } from "./_components/GoalsSection";
+import { getGoalProgress } from "@/lib/goal-progress";
+import { GoalProgressProvider } from "@/components/goals/GoalProgress";
 
 export const metadata: Metadata = { title: "Vision board" };
 
@@ -24,8 +26,12 @@ async function BoardLoader() {
 
 async function GoalsLoader() {
   await connection(); // Supabase (CLAUDE.md rule)
-  const goals = await getGoals();
-  return <GoalsSection goals={goals} />;
+  const [goals, progress] = await Promise.all([getGoals(), getGoalProgress()]);
+  return (
+    <GoalProgressProvider initial={progress}>
+      <GoalsSection goals={goals} />
+    </GoalProgressProvider>
+  );
 }
 
 function BoardSkeleton() {

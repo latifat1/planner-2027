@@ -4,6 +4,15 @@ import { VisionHero } from "./VisionHero";
 import { WeekCard } from "./WeekCard";
 import { GoalsCard } from "./GoalsCard";
 import { RemindersCard } from "./RemindersCard";
+import { connection } from "next/server";
+import { getGoalProgress } from "@/lib/goal-progress";
+import { GoalProgressProvider } from "@/components/goals/GoalProgress";
+
+/** Shares goal progress between the cards (checking a task updates the goals %). */
+async function GoalProgressScope({ children }: { children: React.ReactNode }) {
+  await connection(); // Supabase (CLAUDE.md rule)
+  return <GoalProgressProvider initial={await getGoalProgress()}>{children}</GoalProgressProvider>;
+}
 
 const cardSkeleton = "animate-pulse rounded-card border border-line bg-white";
 
@@ -32,17 +41,29 @@ export function DesktopHome() {
         <VisionHero />
       </Suspense>
 
-      <div className="grid min-h-[210px] max-h-[400px] flex-1 grid-cols-3 gap-5 xl:gap-6 short:gap-4">
-        <Suspense fallback={<div className={cardSkeleton} />}>
-          <WeekCard />
-        </Suspense>
-        <Suspense fallback={<div className={cardSkeleton} />}>
-          <GoalsCard />
-        </Suspense>
-        <Suspense fallback={<div className="animate-pulse rounded-card bg-ink/90" />}>
-          <RemindersCard />
-        </Suspense>
-      </div>
+      <Suspense
+        fallback={
+          <div className="grid min-h-[210px] max-h-[400px] flex-1 grid-cols-3 gap-5 xl:gap-6 short:gap-4">
+            <div className={cardSkeleton} />
+            <div className={cardSkeleton} />
+            <div className="animate-pulse rounded-card bg-ink/90" />
+          </div>
+        }
+      >
+        <GoalProgressScope>
+          <div className="grid min-h-[210px] max-h-[400px] flex-1 grid-cols-3 gap-5 xl:gap-6 short:gap-4">
+            <Suspense fallback={<div className={cardSkeleton} />}>
+              <WeekCard />
+            </Suspense>
+            <Suspense fallback={<div className={cardSkeleton} />}>
+              <GoalsCard />
+            </Suspense>
+            <Suspense fallback={<div className="animate-pulse rounded-card bg-ink/90" />}>
+              <RemindersCard />
+            </Suspense>
+          </div>
+        </GoalProgressScope>
+      </Suspense>
     </div>
   );
 }

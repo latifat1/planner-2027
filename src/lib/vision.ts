@@ -89,14 +89,15 @@ export const getVisionBoard = cache(async (): Promise<VisionTile[]> => {
   });
 });
 
-export type GoalSummary = Pick<Goal, "id" | "area" | "title" | "progress" | "target_date">;
+/** Progress is NOT here: it is computed from linked tasks (see src/lib/goal-progress.ts). */
+export type GoalSummary = Pick<Goal, "id" | "area" | "title" | "target_date">;
 
 /** Goals of the current user (oldest first). Cached per request. */
 export const getGoals = cache(async (): Promise<GoalSummary[]> => {
   const { supabase, userId } = await getViewer();
   const { data } = await supabase
     .from("goals")
-    .select("id, area, title, progress, target_date")
+    .select("id, area, title, target_date")
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   return data ?? [];

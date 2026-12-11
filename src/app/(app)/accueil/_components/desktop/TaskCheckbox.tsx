@@ -2,24 +2,33 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { toggleTask } from "@/app/(app)/task-actions";
+import { useGoalProgressStore } from "@/components/goals/GoalProgress";
 
 type TaskCheckboxProps = {
   id: string;
   title: string;
   isDone: boolean;
+  goalId?: string | null;
 };
 
-export function TaskCheckbox({ id, title, isDone }: TaskCheckboxProps) {
+export function TaskCheckbox({ id, title, isDone, goalId }: TaskCheckboxProps) {
+  const goals = useGoalProgressStore();
   const [optimisticDone, setOptimisticDone] = useOptimistic(isDone);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
   function onChange(next: boolean) {
     setError(null);
+    // Outside the transition: a plain state update inside it would only render
+    // when the action ends. The server value replaces it after refresh().
+    if (goalId) goals?.bump(goalId, { done: next ? 1 : -1 }); // linked goal % updates at once
     startTransition(async () => {
       setOptimisticDone(next); // reverts automatically if the action fails
       const result = await toggleTask(id, next);
-      if (result.error) setError(result.error);
+      if (result.error) {
+        if (goalId) goals?.bump(goalId, { done: next ? -1 : 1 });
+        setError(result.error);
+      }
     });
   }
 

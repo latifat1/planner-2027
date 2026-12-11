@@ -1,32 +1,19 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useState } from "react";
 import { AREA_STYLES, normalizeArea } from "@/lib/goals";
 import type { GoalSummary } from "@/lib/vision";
-import { stepGoal } from "../actions";
+import { GoalPercent, GoalProgressBar } from "@/components/goals/GoalProgress";
 import { Sheet } from "@/components/ui/Sheet";
 import { GoalForm } from "./GoalForm";
 
 function GoalCard({ goal, onEdit }: { goal: GoalSummary; onEdit: () => void }) {
   const area = normalizeArea(goal.area);
   const style = AREA_STYLES[area];
-  const [progress, setOptimisticProgress] = useOptimistic(goal.progress);
-  const [error, setError] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
-  const done = progress >= 100;
-
-  function step() {
-    setError(null);
-    startTransition(async () => {
-      setOptimisticProgress(Math.min(100, progress + 10)); // reverts if the action fails
-      const result = await stepGoal(goal.id);
-      if (result.error) setError(result.error);
-    });
-  }
 
   return (
     <article className="relative flex flex-col rounded-card border border-line bg-white p-5 transition hover:border-clay/60">
-      {/* Whole card = edit button; the step button sits above it. */}
+      {/* Whole card = edit button; the "add tasks" link sits above it (z-10). */}
       <button
         type="button"
         onClick={onEdit}
@@ -35,37 +22,15 @@ function GoalCard({ goal, onEdit }: { goal: GoalSummary; onEdit: () => void }) {
       />
       <div className="pointer-events-none flex items-baseline justify-between gap-3">
         <span className={`text-sm font-medium ${style.text}`}>{area}</span>
-        <span className="font-display text-2xl font-semibold text-ink">{progress}%</span>
+        {/* Automatic: done linked tasks / linked tasks (goal_progress view). */}
+        <GoalPercent goalId={goal.id} className="font-display text-2xl font-semibold text-ink" />
       </div>
       <h3 className="pointer-events-none mt-1 font-sans text-base font-medium tracking-normal text-ink">
         {goal.title}
       </h3>
-      <div
-        role="progressbar"
-        aria-label={`Progression : ${goal.title}`}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progress}
-        className="pointer-events-none mt-3 h-2 overflow-hidden rounded-full bg-sand"
-      >
-        <div
-          className={`h-full rounded-full transition-[width] duration-300 ${style.bar}`}
-          style={{ width: `${Math.max(progress, 2)}%` }}
-        />
+      <div className="relative z-10 mt-3 w-fit min-w-full [&_[role=progressbar]]:pointer-events-none">
+        <GoalProgressBar goalId={goal.id} title={goal.title} barClass={style.bar} />
       </div>
-      <button
-        type="button"
-        onClick={step}
-        disabled={done}
-        className="relative z-10 mt-4 rounded-full bg-sand px-4 py-2.5 text-sm font-medium text-ink transition hover:bg-line disabled:cursor-default disabled:bg-sage/10 disabled:text-sage"
-      >
-        {done ? "Objectif atteint ✓" : "+ Étape franchie"}
-      </button>
-      {error && (
-        <p role="alert" className="relative z-10 mt-2 text-xs text-clay-dark">
-          {error}
-        </p>
-      )}
     </article>
   );
 }

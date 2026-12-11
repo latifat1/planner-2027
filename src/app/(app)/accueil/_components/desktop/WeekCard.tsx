@@ -13,7 +13,7 @@ export async function WeekCard() {
   // Next 5 open tasks: dated from today on first, then undated ones.
   const { data: tasks } = await supabase
     .from("tasks")
-    .select("id, title, is_done")
+    .select("id, title, is_done, goal_id")
     .eq("user_id", userId)
     .eq("is_done", false)
     .or(`due_date.gte.${todayIso},due_date.is.null`)
@@ -47,7 +47,7 @@ export async function WeekCard() {
         <ul className="mt-4 flex flex-col gap-2.5 short:mt-3 short:gap-2">
           {tasks.map((t, i) => (
             <li key={t.id} className={shortHide(i, 3)}>
-              <TaskCheckbox id={t.id} title={t.title} isDone={t.is_done} />
+              <TaskCheckbox id={t.id} title={t.title} isDone={t.is_done} goalId={t.goal_id} />
             </li>
           ))}
         </ul>

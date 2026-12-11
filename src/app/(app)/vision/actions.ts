@@ -9,7 +9,7 @@ import { userError } from "@/lib/errors";
 import { clampRect, findFreeSlot, isValidRect, mosaicLayout } from "@/lib/vision-layout";
 import type { TileColor, VisionItemType } from "@/types/database";
 
-export type ActionResult = { error?: string; id?: string; progress?: number };
+export type ActionResult = { error?: string; id?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -76,7 +76,7 @@ export async function createGoal(input: GoalInput): Promise<ActionResult> {
 
   const { data, error } = await supabase
     .from("goals")
-    .insert({ ...v.value, user_id: userId, progress: 0 })
+    .insert({ ...v.value, user_id: userId }) // progress: computed by the goal_progress view
     .select("id")
     .single();
   if (error) {
@@ -116,30 +116,6 @@ export async function deleteGoal(id: string): Promise<ActionResult> {
   }
   refresh();
   return {};
-}
-
-/** "+ Étape franchie": +10 %, capped at 100. */
-export async function stepGoal(id: string): Promise<ActionResult> {
-  if (!UUID.test(id)) return { error: "Objectif invalide." };
-  const { supabase, userId } = await requireUser();
-  if (!userId) return { error: SESSION_EXPIRED };
-
-  const { data: goal } = await supabase
-    .from("goals")
-    .select("progress")
-    .eq("id", id)
-    .eq("user_id", userId)
-    .maybeSingle();
-  if (!goal) return { error: "Objectif introuvable." };
-
-  const progress = Math.min(100, goal.progress + 10);
-  const { error } = await supabase.from("goals").update({ progress }).eq("id", id).eq("user_id", userId);
-  if (error) {
-    logDev("goal:step", error);
-    return { error: userError("La progression n'a pas pu être enregistrée.", error) };
-  }
-  refresh();
-  return { progress };
 }
 
 // ===========================================================================
