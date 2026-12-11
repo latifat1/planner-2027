@@ -19,8 +19,8 @@ const ICONS: Record<NavIconName, typeof HomeIcon> = {
   bell: BellIcon,
 };
 
-/** Vertical links for the desktop sidebar. */
-export function SidebarLinks() {
+/** Vertical links: icons only in the rail (compact), icon + label in the drawer. */
+export function SidebarLinks({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
   return (
     <ul className="flex flex-col gap-1">
@@ -32,14 +32,19 @@ export function SidebarLinks() {
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${
+              // Rail: icon only → tooltip + accessible name.
+              title={compact ? item.label : undefined}
+              aria-label={compact ? item.label : undefined}
+              className={`flex items-center gap-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors ${
+                compact ? "justify-center rounded-field px-0" : "rounded-full px-4"
+              } ${
                 active
                   ? "bg-sand text-clay-dark"
                   : "text-stone hover:bg-sand/60 hover:text-ink"
               }`}
             >
-              <Icon className={active ? "text-clay" : ""} />
-              {item.label}
+              <Icon className={`shrink-0 ${active ? "text-clay" : ""}`} />
+              {!compact && <span>{item.label}</span>}
             </Link>
           </li>
         );
