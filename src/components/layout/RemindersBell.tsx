@@ -13,7 +13,7 @@ async function ActiveCount() {
       {count > 0 && (
         <span
           aria-hidden
-          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-clay px-1 text-[10px] font-semibold text-white"
+          className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-on-accent"
         >
           {count > 9 ? "9+" : count}
         </span>
@@ -27,7 +27,7 @@ export function RemindersBell() {
   return (
     <Link
       href="/rappels"
-      className="relative flex size-11 items-center justify-center rounded-full border border-ink/70 text-ink transition hover:border-clay hover:text-clay-dark"
+      className="relative flex size-11 items-center justify-center rounded-full border border-text/70 text-text transition hover:border-accent hover:text-accent-text"
     >
       <BellIcon aria-hidden />
       <Suspense fallback={<span className="sr-only">Rappels</span>}>

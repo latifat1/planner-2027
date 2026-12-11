@@ -57,7 +57,7 @@ function TaskForm({ task, goals, onDone }: { task: WeekTask; goals: TaskSheetPro
         />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-medium text-ink">Catégorie</legend>
+        <legend className="mb-1.5 text-sm font-medium text-text">Catégorie</legend>
         <div className="flex gap-2">
           {[
             ["work", "Travail"],
@@ -72,7 +72,7 @@ function TaskForm({ task, goals, onDone }: { task: WeekTask; goals: TaskSheetPro
                 onChange={() => setCategory(value)}
                 className="peer sr-only"
               />
-              <span className="block rounded-full border border-line bg-white px-4 py-2 text-sm peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-clay">
+              <span className="block rounded-full border border-border bg-surface px-4 py-2 text-sm peer-checked:border-secondary peer-checked:bg-secondary peer-checked:text-on-secondary peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                 {label}
               </span>
             </label>
@@ -95,8 +95,8 @@ function TaskForm({ task, goals, onDone }: { task: WeekTask; goals: TaskSheetPro
         <Button type="button" variant="secondary" onClick={onDone}>Annuler</Button>
       </div>
       {confirmDelete ? (
-        <div className="flex flex-col gap-2 rounded-field bg-clay/10 p-4">
-          <p className="text-sm text-clay-dark">Supprimer cette tâche ?</p>
+        <div className="flex flex-col gap-2 rounded-field bg-accent/10 p-4">
+          <p className="text-sm text-accent-text">Supprimer cette tâche ?</p>
           <div className="flex gap-2">
             <Button
               type="button"

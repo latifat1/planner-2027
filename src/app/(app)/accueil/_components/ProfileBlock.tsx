@@ -3,7 +3,7 @@ import { getViewer } from "@/lib/profile";
 import { AvatarUploader } from "./AvatarUploader";
 import { EditableField } from "./EditableField";
 
-const eyebrow = "text-xs font-medium tracking-[0.2em] text-stone uppercase";
+const eyebrow = "text-xs font-medium tracking-[0.2em] text-text-muted uppercase";
 
 export async function ProfileBlock() {
   await connection(); // CLAUDE.md rule: Supabase server read below
@@ -26,7 +26,7 @@ export async function ProfileBlock() {
           value={profile?.first_name ?? null}
           placeholder="[Ton prénom]"
           maxLength={40}
-          className="font-display text-4xl font-semibold text-ink sm:text-5xl lg:text-4xl xl:text-5xl"
+          className="font-display text-4xl font-semibold text-text sm:text-5xl lg:text-4xl xl:text-5xl"
         />
 
         <p className={`${eyebrow} mt-3 lg:mt-2 xl:mt-3`}>Mon mot de l&apos;année</p>
@@ -36,7 +36,7 @@ export async function ProfileBlock() {
           value={profile?.word_of_year ?? null}
           placeholder="Choisis ton mot de l'année"
           maxLength={40}
-          className="font-display text-2xl text-clay-dark lg:text-xl xl:text-2xl"
+          className="font-display text-2xl text-accent-text lg:text-xl xl:text-2xl"
         />
 
         <div className="mt-3 w-full">
@@ -48,7 +48,7 @@ export async function ProfileBlock() {
             maxLength={200}
             multiline
             quoted
-            className="font-display text-lg text-ink/80 italic lg:text-base xl:text-lg"
+            className="font-display text-lg text-text/80 italic lg:text-base xl:text-lg"
           />
         </div>
       </div>

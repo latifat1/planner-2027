@@ -60,7 +60,7 @@ export function Drawer({ children }: { children: ReactNode }) {
       <div
         aria-hidden
         onClick={close}
-        className={`fixed inset-0 z-40 bg-ink/20 transition-opacity duration-200 ${
+        className={`fixed inset-0 z-40 bg-scrim/20 transition-opacity duration-200 ${
           open ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
@@ -77,7 +77,7 @@ export function Drawer({ children }: { children: ReactNode }) {
         }}
         // Visibility is animated only when closing: when opening it must be visible at
         // once, otherwise the first frame is still "hidden" and focus() is refused.
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-line bg-cream px-4 py-8 shadow-2xl duration-200 ease-out ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-background px-4 py-8 shadow-2xl duration-200 ease-out ${
           open ? "visible translate-x-0 transition-transform" : "invisible -translate-x-full transition-[transform,visibility]"
         }`}
       >

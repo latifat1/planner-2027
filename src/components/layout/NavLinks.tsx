@@ -39,11 +39,11 @@ export function SidebarLinks({ compact = false }: { compact?: boolean }) {
                 compact ? "justify-center rounded-field px-0" : "rounded-full px-4"
               } ${
                 active
-                  ? "bg-sand text-clay-dark"
-                  : "text-stone hover:bg-sand/60 hover:text-ink"
+                  ? "bg-surface-muted text-accent-text"
+                  : "text-text-muted hover:bg-surface-muted/60 hover:text-text"
               }`}
             >
-              <Icon className={`shrink-0 ${active ? "text-clay" : ""}`} />
+              <Icon className={`shrink-0 ${active ? "text-accent" : ""}`} />
               {!compact && <span>{item.label}</span>}
             </Link>
           </li>
@@ -67,10 +67,10 @@ export function BottomNavLinks() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex flex-col items-center gap-1 px-1 pt-2.5 pb-2 text-[11px] font-medium transition-colors ${
-                active ? "text-clay-dark" : "text-stone hover:text-ink"
+                active ? "text-accent-text" : "text-text-muted hover:text-text"
               }`}
             >
-              <Icon width={22} height={22} className={active ? "text-clay" : ""} />
+              <Icon width={22} height={22} className={active ? "text-accent" : ""} />
               <span className="truncate">{item.shortLabel}</span>
             </Link>
           </li>

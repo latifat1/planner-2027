@@ -25,8 +25,8 @@ import { SideCards } from "./SideCards";
 import { AREA_STYLES, normalizeArea } from "@/lib/goals";
 
 const CATEGORIES: { key: TaskCategory; label: string; color: string }[] = [
-  { key: "work", label: "Travail", color: "text-clay-dark" },
-  { key: "personal", label: "Perso", color: "text-sage" },
+  { key: "work", label: "Travail", color: "text-accent-text" },
+  { key: "personal", label: "Perso", color: "text-success" },
 ];
 const UNSCHEDULED = "unscheduled";
 
@@ -199,7 +199,7 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
       }}
     >
       {error && (
-        <p role="alert" className="mb-3 rounded-field bg-clay/10 px-4 py-2 text-sm text-clay-dark">
+        <p role="alert" className="mb-3 rounded-field bg-accent/10 px-4 py-2 text-sm text-accent-text">
           {error}
         </p>
       )}
@@ -220,14 +220,14 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
               <div
                 key={d.iso}
                 className={`grid grid-cols-[52px_minmax(0,1fr)_minmax(0,1fr)] items-start gap-x-4 rounded-card border px-4 py-3 lg:grid-cols-[88px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-5 ${
-                  weekend ? "border-line bg-sand" : "border-line bg-white"
-                } ${today ? "border-clay ring-1 ring-clay" : ""}`}
+                  weekend ? "border-border bg-surface-muted" : "border-border bg-surface"
+                } ${today ? "border-accent ring-1 ring-accent" : ""}`}
               >
                 <div className="flex flex-col items-center pt-0.5 lg:flex-row lg:items-baseline lg:gap-2">
-                  <span className={`text-[11px] font-semibold tracking-[0.15em] uppercase ${today ? "text-clay-dark" : "text-stone"}`}>
+                  <span className={`text-[11px] font-semibold tracking-[0.15em] uppercase ${today ? "text-accent-text" : "text-text-muted"}`}>
                     {d.short}
                   </span>
-                  <span className={`font-display text-2xl leading-none font-semibold ${today ? "text-clay" : "text-ink"}`}>{d.day}</span>
+                  <span className={`font-display text-2xl leading-none font-semibold ${today ? "text-accent" : "text-text"}`}>{d.day}</span>
                 </div>
                 {CATEGORIES.map((c) => (
                   <Zone
@@ -264,18 +264,18 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
                   aria-selected={selected}
                   onClick={() => setSelectedDay(d.iso)}
                   className={`flex flex-col items-center rounded-field py-2 ${
-                    selected ? "bg-ink text-white" : today ? "bg-clay/10 text-clay-dark" : d.weekday >= 6 ? "bg-sand text-ink" : "bg-white text-ink"
+                    selected ? "bg-secondary text-on-secondary" : today ? "bg-accent/10 text-accent-text" : d.weekday >= 6 ? "bg-surface-muted text-text" : "bg-surface text-text"
                   }`}
                 >
                   <span className="text-[10px] font-semibold uppercase opacity-80">{d.short.slice(0, 1)}</span>
                   <span className="text-base font-semibold">{d.day}</span>
-                  <span className={`mt-0.5 size-1.5 rounded-full ${count ? (selected ? "bg-white" : "bg-clay") : "bg-transparent"}`} />
+                  <span className={`mt-0.5 size-1.5 rounded-full ${count ? (selected ? "bg-on-secondary" : "bg-accent") : "bg-transparent"}`} />
                 </button>
               );
             })}
           </div>
           {CATEGORIES.map((c) => (
-            <div key={c.key} className="rounded-card border border-line bg-white p-4">
+            <div key={c.key} className="rounded-card border border-border bg-surface p-4">
               <h3 className={`font-sans text-xs font-semibold tracking-normal ${c.color}`}>{c.label}</h3>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {tasksIn(selectedDay, c.key).map((t) => (
@@ -297,7 +297,7 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
             <Zone
               id={UNSCHEDULED}
               label="À planifier"
-              labelColor="text-clay-dark"
+              labelColor="text-accent-text"
               disabled={!isDesktop}
               variant="list"
               hint={isDesktop ? "Glisse vers un jour" : "Touche pour dater"}
@@ -352,14 +352,14 @@ function Zone({
   children: React.ReactNode;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id, disabled });
-  const over = isOver ? "bg-clay/10 ring-2 ring-clay/40" : "";
+  const over = isOver ? "bg-accent/10 ring-2 ring-accent/40" : "";
 
   if (variant === "list") {
     return (
       <div ref={setNodeRef} data-zone={id} className={`flex flex-col gap-2 rounded-[14px] transition-colors ${over}`}>
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-sans text-xs font-semibold tracking-[0.2em] text-clay-dark uppercase">{label}</h2>
-          {hint && <span className="text-[11px] text-stone">{hint}</span>}
+          <h2 className="font-sans text-xs font-semibold tracking-[0.2em] text-accent-text uppercase">{label}</h2>
+          {hint && <span className="text-[11px] text-text-muted">{hint}</span>}
         </div>
         {children}
         <QuickAdd label={label} goals={goals} onAdd={onAdd} block />
@@ -417,7 +417,7 @@ function QuickAdd({
         maxLength={120}
         onChange={(e) => setValue(e.target.value)}
         placeholder={goal ? `+ Ajouter (◎ ${goal.title})` : "+ Ajouter"}
-        className="min-w-0 flex-1 bg-transparent px-1 py-1 text-[13px] text-ink placeholder:text-stone/60 focus:border-b focus:border-clay focus:outline-none"
+        className="min-w-0 flex-1 bg-transparent px-1 py-1 text-[13px] text-text placeholder:text-text-muted/60 focus:border-b focus:border-accent focus:outline-none"
       />
       {goals.length > 0 &&
         (picking ? (
@@ -430,7 +430,7 @@ function QuickAdd({
               setPicking(false);
             }}
             onBlur={() => setPicking(false)}
-            className="max-w-36 rounded-field border border-line bg-white px-1.5 py-0.5 text-[11px] text-ink"
+            className="max-w-36 rounded-field border border-border bg-surface px-1.5 py-0.5 text-[11px] text-text"
           >
             <option value="">Sans objectif</option>
             {goals.map((g) => (
@@ -444,7 +444,7 @@ function QuickAdd({
             aria-label={goal ? `Objectif : ${goal.title} (changer)` : "Lier à un objectif"}
             title={goal ? `Objectif : ${goal.title}` : "Lier à un objectif"}
             className={`flex size-6 shrink-0 items-center justify-center rounded-full text-[13px] transition ${
-              goal ? `text-white ${AREA_STYLES[normalizeArea(goal.area)].bar}` : "text-stone/50 hover:bg-sand hover:text-ink"
+              goal ? `text-white ${AREA_STYLES[normalizeArea(goal.area)].bar}` : "text-text-muted/50 hover:bg-surface-muted hover:text-text"
             }`}
           >
             ◎

@@ -33,18 +33,18 @@ export function TaskCheckbox({ id, title, isDone, goalId }: TaskCheckboxProps) {
   }
 
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-sm text-ink">
+    <label className="flex cursor-pointer items-center gap-3 text-sm text-text">
       <input
         type="checkbox"
         checked={optimisticDone}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-[18px] shrink-0 cursor-pointer rounded-[5px] accent-clay"
+        className="size-[18px] shrink-0 cursor-pointer rounded-[5px] accent-accent"
       />
-      <span className={`truncate ${optimisticDone ? "text-stone line-through" : ""}`}>
+      <span className={`truncate ${optimisticDone ? "text-text-muted line-through" : ""}`}>
         {title}
       </span>
       {error && (
-        <span role="alert" className="ml-auto shrink-0 text-xs text-clay-dark">
+        <span role="alert" className="ml-auto shrink-0 text-xs text-accent-text">
           {error}
         </span>
       )}

@@ -3,7 +3,7 @@ import { EditableField } from "../EditableField";
 import { dayOfYear, daysInYear, daysUntilYear, type CalendarDate } from "@/lib/dates";
 import type { Profile } from "@/types/database";
 
-const eyebrow = "text-[11px] font-medium tracking-[0.2em] text-stone uppercase";
+const eyebrow = "text-[11px] font-medium tracking-[0.2em] text-text-muted uppercase";
 const YEAR = 2027;
 
 function yearProgress(today: CalendarDate) {
@@ -31,7 +31,7 @@ export function ProfileCard({ userId, profile, avatarUrl, today }: ProfileCardPr
   const { label, progress } = yearProgress(today);
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-card bg-cream p-6 shadow-sm xl:p-7 short:p-5">
+    <div className="flex h-full min-h-0 flex-col rounded-card bg-background p-6 shadow-sm xl:p-7 short:p-5">
       <div className="flex items-center gap-4 xl:gap-5">
         <AvatarUploader variant="compact" userId={userId} avatarUrl={avatarUrl} />
         <div className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ export function ProfileCard({ userId, profile, avatarUrl, today }: ProfileCardPr
             value={profile?.first_name ?? null}
             placeholder="[Ton prénom]"
             maxLength={40}
-            className="font-display text-3xl font-semibold text-ink xl:text-4xl short:text-2xl"
+            className="font-display text-3xl font-semibold text-text xl:text-4xl short:text-2xl"
             displayClassName="truncate"
           />
         </div>
@@ -58,7 +58,7 @@ export function ProfileCard({ userId, profile, avatarUrl, today }: ProfileCardPr
             value={profile?.word_of_year ?? null}
             placeholder="Choisis ton mot"
             maxLength={40}
-            className="font-display text-2xl text-clay-dark short:text-xl"
+            className="font-display text-2xl text-accent-text short:text-xl"
             displayClassName="truncate"
           />
         </div>
@@ -74,15 +74,15 @@ export function ProfileCard({ userId, profile, avatarUrl, today }: ProfileCardPr
           maxLength={200}
           multiline
           quoted
-          className="font-display text-base text-ink/80 italic xl:text-lg short:text-sm"
+          className="font-display text-base text-text/80 italic xl:text-lg short:text-sm"
           displayClassName="line-clamp-3 short:line-clamp-2"
         />
       </div>
 
       <div className="shrink-0 pt-4 short:pt-3">
         <div className="flex items-baseline justify-between gap-3 text-sm">
-          <span className="font-semibold text-ink">Mon année 2027</span>
-          <span className="text-stone">{label}</span>
+          <span className="font-semibold text-text">Mon année 2027</span>
+          <span className="text-text-muted">{label}</span>
         </div>
         <div
           role="progressbar"
@@ -90,10 +90,10 @@ export function ProfileCard({ userId, profile, avatarUrl, today }: ProfileCardPr
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-line"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-border"
         >
           <div
-            className="h-full rounded-full bg-clay"
+            className="h-full rounded-full bg-accent"
             style={{ width: `${Math.max(progress * 100, 2)}%` }}
           />
         </div>

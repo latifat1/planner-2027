@@ -7,11 +7,11 @@ import { DEFAULT_WORDS, getVisionBoard, type VisionTile } from "@/lib/vision";
 import { TILE_BG } from "@/lib/goals";
 
 // Fallback colors for tiles without image/color (cycled), same as /vision.
-const FALLBACK_BG = ["bg-umber", "bg-slate", "bg-moss", "bg-taupe", "bg-ink", "bg-clay-dark"];
+const FALLBACK_BG = ["bg-tile-umber", "bg-tile-slate", "bg-tile-moss", "bg-tile-taupe", "bg-tile-ink", "bg-tile-clay"];
 
 // Default mosaic (empty board): 4 columns × 2 rows, the mockup layout.
 const DEFAULT_SPANS = ["col-span-2", "", "", "", "", "col-span-2"];
-const DEFAULT_BG = ["bg-umber", "bg-ink", "bg-moss", "bg-taupe", "bg-slate", "bg-clay-dark"];
+const DEFAULT_BG = ["bg-tile-umber", "bg-tile-ink", "bg-tile-moss", "bg-tile-taupe", "bg-tile-slate", "bg-tile-clay"];
 
 function DefaultMosaic() {
   return (
@@ -36,12 +36,12 @@ function Composition({ tiles }: { tiles: VisionTile[] }) {
   return (
     // Size container: the canvas width = min(zone width, zone height × 16/9).
     <div className="flex size-full items-center justify-center [container-type:size]">
-      <div className="relative isolate aspect-[16/9] w-[min(100cqw,177.78cqh)] overflow-hidden rounded-[14px] bg-sand/10">
+      <div className="relative isolate aspect-[16/9] w-[min(100cqw,177.78cqh)] overflow-hidden rounded-[14px] bg-surface-muted/10">
         {tiles.map((tile, i) => (
           <div
             key={tile.id}
             className={`@container absolute overflow-hidden rounded-[8px] ${
-              tile.imageUrl ? "bg-slate" : tile.color ? TILE_BG[tile.color] : FALLBACK_BG[i % FALLBACK_BG.length]
+              tile.imageUrl ? "bg-tile-slate" : tile.color ? TILE_BG[tile.color] : FALLBACK_BG[i % FALLBACK_BG.length]
             }`}
             style={{
               left: `${tile.x}%`,
@@ -85,7 +85,7 @@ export async function VisionHero() {
   return (
     <section
       aria-label="Mon vision board"
-      className="grid min-h-[270px] max-h-[410px] flex-[1.2] grid-cols-[minmax(0,46fr)_minmax(0,54fr)] overflow-hidden rounded-card bg-slate"
+      className="grid min-h-[270px] max-h-[410px] flex-[1.2] grid-cols-[minmax(0,46fr)_minmax(0,54fr)] overflow-hidden rounded-card bg-tile-slate"
     >
       {/* Left zone: the card lives here, the board never goes under it. */}
       <div className="min-h-0 p-6 xl:p-7 short:p-4">
@@ -101,7 +101,7 @@ export async function VisionHero() {
         {tiles.length ? <Composition tiles={tiles} /> : <DefaultMosaic />}
         <Link
           href="/vision"
-          className="absolute top-4 right-4 z-10 rounded-full bg-cream/95 px-4 py-2 text-xs font-semibold text-ink shadow-sm transition hover:bg-white"
+          className="absolute top-4 right-4 z-10 rounded-full bg-background/95 px-4 py-2 text-xs font-semibold text-text shadow-sm transition hover:bg-surface"
         >
           Modifier mon vision board
         </Link>

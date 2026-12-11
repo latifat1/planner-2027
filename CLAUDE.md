@@ -87,19 +87,28 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
 
 ## Identité visuelle
 
-Tokens Tailwind (noms en anglais) :
+Tokens **sémantiques** Tailwind (noms en anglais), déclarés dans `src/app/globals.css`.
+**Jamais de couleur brute dans un composant** (ni `#hex`, ni `bg-white`, ni l'ancienne palette
+cream/ink/clay…) : seul le blanc littéral reste permis pour du texte posé sur une photo ou une tuile.
 
-| Token | Valeur | Usage |
+| Token | Terracotta | Usage |
 |---|---|---|
-| `cream` | `#FBF7F1` | fond de page |
-| `ink` | `#1F2A2E` | texte principal |
-| `stone` | `#5B6468` | texte secondaire |
-| `sand` | `#F3ECE2` | surfaces, cartes |
-| `line` | `#E6DED2` | bordures |
-| `clay` | `#C2562F` | accent (boutons, focus) |
-| `clay-dark` | `#9E3F1E` | texte accent (contraste suffisant sur fond clair) |
-| `sage` | `#2F6B5A` | vert (succès, catégorie perso) |
-| `ocean` | `#3A5BA0` | bleu (info, catégorie travail) |
+| `background` | `#FBF7F1` | fond de page |
+| `surface` / `surface-muted` | `#FFFFFF` / `#F3ECE2` | cartes, champs / surfaces secondaires |
+| `border` | `#E6DED2` | bordures |
+| `text` / `text-muted` | `#1F2A2E` / `#5B6468` | texte principal / secondaire |
+| `accent` / `accent-hover` / `on-accent` | `#C2562F` / `#9E3F1E` / blanc | boutons principaux, focus |
+| `accent-text` | `#9E3F1E` | accent utilisé comme texte (contraste AA) |
+| `secondary` / `on-secondary` | `#1F2A2E` / blanc | boutons sombres, pastilles sélectionnées |
+| `inverse` / `inverse-text` | `#1F2A2E` / blanc | cartes et bandeaux sombres |
+| `scrim` | `#1F2A2E` | voile derrière panneaux et tiroir (avec opacité) |
+| `success` / `info` | `#2F6B5A` / `#3A5BA0` | succès, catégorie Perso / info |
+| `tile-{clay,sage,ocean,umber,taupe,moss,slate,ink}` | | fond des tuiles et domaines (texte blanc) |
+| `tile-*-text` | | même teinte, lisible en texte sur `surface` |
+
+Exemples : `bg-surface text-text`, `text-text-muted`, `bg-accent text-on-accent`,
+`bg-secondary text-on-secondary`, `border-border`, `TILE_BG` / `AREA_STYLES` (`src/lib/goals.ts`).
+Après un changement de `@theme`, **redémarrer `next dev`** (le CSS n'est pas toujours recompilé).
 
 - Polices : `font-display` = Fraunces (titres), `font-sans` = Inter (texte), via `next/font/google`
 - Arrondis : `rounded-card` (20px), `rounded-field` (14px) ; boutons `rounded-full` (pilule)

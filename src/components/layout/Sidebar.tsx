@@ -11,7 +11,7 @@ async function Avatar() {
   // getViewer() starts with `await connection()` (CLAUDE.md rule); cached per request.
   const { avatarUrl } = await getViewer();
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-clay bg-sand text-stone">
+    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-accent bg-surface-muted text-text-muted">
       {avatarUrl ? (
         // eslint-disable-next-line @next/next/no-img-element -- signed URL, already resized
         <img src={avatarUrl} alt="" className="size-full object-cover" />
@@ -27,7 +27,7 @@ async function FirstName() {
   return <>{profile?.first_name || "Mon profil"}</>;
 }
 
-const avatarFallback = <span className="size-10 animate-pulse rounded-full bg-line" />;
+const avatarFallback = <span className="size-10 animate-pulse rounded-full bg-border" />;
 
 /**
  * Desktop (lg+) navigation:
@@ -41,10 +41,10 @@ export function Sidebar() {
       {/* ---------------- Rail */}
       <aside
         aria-label="Navigation"
-        className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col items-center border-r border-line bg-cream px-3 py-8 lg:flex"
+        className="fixed inset-y-0 left-0 z-30 hidden w-[72px] flex-col items-center border-r border-border bg-background px-3 py-8 lg:flex"
       >
-        <Link href="/accueil" aria-label="Planner 2027 — accueil" className="font-display text-2xl font-semibold text-ink">
-          P<span className="text-clay">.</span>
+        <Link href="/accueil" aria-label="Planner 2027 — accueil" className="font-display text-2xl font-semibold text-text">
+          P<span className="text-accent">.</span>
         </Link>
         <div className="mt-4">
           <DrawerOpenButton />
@@ -54,8 +54,8 @@ export function Sidebar() {
           <SidebarLinks compact />
         </nav>
 
-        <div className="flex w-full flex-col items-center gap-2 border-t border-line pt-4">
-          <Link href="/accueil#profil" title="Mon profil" aria-label="Mon profil" className="rounded-full p-1 transition-colors hover:bg-sand">
+        <div className="flex w-full flex-col items-center gap-2 border-t border-border pt-4">
+          <Link href="/accueil#profil" title="Mon profil" aria-label="Mon profil" className="rounded-full p-1 transition-colors hover:bg-surface-muted">
             <Suspense fallback={avatarFallback}>
               <Avatar />
             </Suspense>
@@ -65,7 +65,7 @@ export function Sidebar() {
               type="submit"
               title="Se déconnecter"
               aria-label="Se déconnecter"
-              className="flex size-10 items-center justify-center rounded-full text-stone transition-colors hover:bg-sand hover:text-clay-dark"
+              className="flex size-10 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-muted hover:text-accent-text"
             >
               <LogOutIcon />
             </button>
@@ -76,8 +76,8 @@ export function Sidebar() {
       {/* ---------------- Drawer (over the page) */}
       <Drawer>
         <div className="flex items-center justify-between gap-2">
-          <Link href="/accueil" className="pl-2 font-display text-[22px] font-semibold whitespace-nowrap text-ink">
-            Planner<span className="text-clay">.</span>2027
+          <Link href="/accueil" className="pl-2 font-display text-[22px] font-semibold whitespace-nowrap text-text">
+            Planner<span className="text-accent">.</span>2027
           </Link>
           <DrawerCloseButton />
         </div>
@@ -86,24 +86,24 @@ export function Sidebar() {
           <SidebarLinks />
         </nav>
 
-        <div className="flex flex-col gap-2 border-t border-line pt-4">
-          <Link href="/accueil#profil" className="flex items-center gap-3 rounded-full p-1.5 pr-3 transition-colors hover:bg-sand">
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <Link href="/accueil#profil" className="flex items-center gap-3 rounded-full p-1.5 pr-3 transition-colors hover:bg-surface-muted">
             <Suspense fallback={avatarFallback}>
               <Avatar />
             </Suspense>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-medium text-ink">
+              <span className="block truncate text-sm font-medium text-text">
                 <Suspense fallback="…">
                   <FirstName />
                 </Suspense>
               </span>
-              <span className="block text-xs text-stone">Mon profil</span>
+              <span className="block text-xs text-text-muted">Mon profil</span>
             </span>
           </Link>
           <form action={signOut}>
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-stone transition-colors hover:bg-sand hover:text-clay-dark"
+              className="flex w-full items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-accent-text"
             >
               <LogOutIcon />
               Se déconnecter

@@ -74,11 +74,11 @@ function PlanForm({ goals, defaultDate, onDone }: { goals: WeekData["goals"]; de
           <input id={`${id}-time`} type="time" required={remind} value={time} onChange={(e) => setTime(e.target.value)} className={fieldClasses} />
         </Field>
       </div>
-      <label className="flex items-center gap-3 text-sm text-ink">
-        <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="size-4 accent-clay" />
+      <label className="flex items-center gap-3 text-sm text-text">
+        <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="size-4 accent-accent" />
         Me le rappeler par e-mail à cette heure
       </label>
-      <p className="-mt-2 text-xs text-stone">L&apos;heure est celle de ton fuseau horaire. L&apos;envoi des rappels arrivera bientôt.</p>
+      <p className="-mt-2 text-xs text-text-muted">L&apos;heure est celle de ton fuseau horaire. L&apos;envoi des rappels arrivera bientôt.</p>
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>{pending ? "Planification…" : "Planifier"}</Button>
         <Button type="button" variant="secondary" onClick={onDone}>Annuler</Button>

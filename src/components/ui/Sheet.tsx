@@ -34,7 +34,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
         // Click on the backdrop (the dialog element itself) closes it.
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-card bg-cream p-0 text-ink shadow-xl backdrop:bg-ink/40 md:mt-0 md:ml-auto md:h-dvh md:max-h-none md:w-[420px] md:rounded-t-none md:rounded-l-card"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-card bg-background p-0 text-text shadow-xl backdrop:bg-scrim/40 md:mt-0 md:ml-auto md:h-dvh md:max-h-none md:w-[420px] md:rounded-t-none md:rounded-l-card"
     >
       {open && (
         <div className="flex flex-col gap-5 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -46,7 +46,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
               type="button"
               onClick={onClose}
               aria-label="Fermer"
-              className="flex size-9 items-center justify-center rounded-full text-stone hover:bg-sand hover:text-ink"
+              className="flex size-9 items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-text"
             >
               <CloseIcon />
             </button>

@@ -19,7 +19,7 @@ type CardProps = {
 /** Grip icon (6 dots) for list rows. */
 function Grip() {
   return (
-    <svg viewBox="0 0 10 16" width={8} height={13} aria-hidden className="shrink-0 text-stone/50">
+    <svg viewBox="0 0 10 16" width={8} height={13} aria-hidden className="shrink-0 text-text-muted/50">
       {[3, 8, 13].map((y) => [2.5, 7.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r={1.3} fill="currentColor" />))}
     </svg>
   );
@@ -44,7 +44,7 @@ export function TaskCardBody({
       onClick={onOpen}
       disabled={pending}
       title={goal ? `${task.title} · ${goal.title}` : task.title}
-      className={`min-w-0 text-left break-normal hyphens-none ${done ? "text-stone line-through" : "text-ink"}`}
+      className={`min-w-0 text-left break-normal hyphens-none ${done ? "text-text-muted line-through" : "text-text"}`}
     >
       <span className="line-clamp-2">{task.title}</span>
     </button>
@@ -53,8 +53,8 @@ export function TaskCardBody({
   if (variant === "row") {
     return (
       <div
-        className={`flex w-full items-center gap-3 rounded-[10px] border bg-white px-3 py-2 text-[13px] leading-snug ${
-          dragging ? "border-clay shadow-lg" : "border-white hover:border-line"
+        className={`flex w-full items-center gap-3 rounded-[10px] border bg-surface px-3 py-2 text-[13px] leading-snug ${
+          dragging ? "border-accent shadow-lg" : "border-surface hover:border-border"
         } ${pending ? "opacity-60" : ""}`}
       >
         <Grip />
@@ -65,8 +65,8 @@ export function TaskCardBody({
 
   return (
     <div
-      className={`inline-flex max-w-full items-center gap-2 rounded-[10px] border bg-white px-2.5 py-1.5 text-[13px] leading-snug ${
-        dragging ? "border-clay shadow-lg" : "border-line hover:border-clay/50"
+      className={`inline-flex max-w-full items-center gap-2 rounded-[10px] border bg-surface px-2.5 py-1.5 text-[13px] leading-snug ${
+        dragging ? "border-accent shadow-lg" : "border-border hover:border-accent/50"
       } ${pending ? "opacity-60" : ""}`}
     >
       <input
@@ -84,7 +84,7 @@ export function TaskCardBody({
             if (r.error) onError(r.error);
           });
         }}
-        className="size-3.5 shrink-0 cursor-pointer accent-ink"
+        className="size-3.5 shrink-0 cursor-pointer accent-text"
       />
       {title}
       {goal && <span aria-hidden title={goal.title} className={`size-2 shrink-0 rounded-full ${goal.dot}`} />}
@@ -119,7 +119,7 @@ export function DraggableTaskCard(props: CardProps & { disabled: boolean }) {
         }
         listeners?.onKeyDown?.(e);
       }}
-      className={`max-w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-clay ${
+      className={`max-w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-accent ${
         variant === "pill" ? "inline-flex" : "flex w-full"
       } ${disabled ? "" : "cursor-grab touch-none active:cursor-grabbing"} ${isDragging ? "opacity-30" : ""}`}
     >

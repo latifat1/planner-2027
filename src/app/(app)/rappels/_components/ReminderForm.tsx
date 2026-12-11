@@ -36,7 +36,7 @@ const CHANNELS: { key: ReminderChannel; soon?: boolean }[] = [
 
 const pill = (on: boolean) =>
   `rounded-full border px-3.5 py-2 text-sm transition ${
-    on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40"
+    on ? "border-secondary bg-secondary text-on-secondary" : "border-border bg-surface text-text hover:border-text/40"
   }`;
 
 type Props = {
@@ -117,7 +117,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
 
       {ready && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-ink">Couleur</legend>
+          <legend className="mb-2 text-sm font-medium text-text">Couleur</legend>
           <div className="flex flex-wrap gap-2">
             {TILE_COLORS.map((c) => (
               <label key={c} className="cursor-pointer" title={TILE_COLOR_LABELS[c]}>
@@ -125,7 +125,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
                 <span className="sr-only">{TILE_COLOR_LABELS[c]}</span>
                 <span
                   aria-hidden
-                  className={`block size-7 rounded-full ring-offset-2 ring-offset-cream peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-clay ${TILE_BG[c]}`}
+                  className={`block size-7 rounded-full ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${TILE_BG[c]}`}
                 />
               </label>
             ))}
@@ -134,7 +134,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
       )}
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-ink">Fréquence</legend>
+        <legend className="mb-2 text-sm font-medium text-text">Fréquence</legend>
         <div className="flex flex-wrap gap-2">
           {FREQUENCIES.map((f) => {
             const disabled = f.type === "monthly" && !ready;
@@ -149,7 +149,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
                   className="peer sr-only"
                 />
                 <span
-                  className={`${pill(type === f.type)} inline-block cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-clay peer-disabled:cursor-not-allowed peer-disabled:opacity-40`}
+                  className={`${pill(type === f.type)} inline-block cursor-pointer peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-disabled:cursor-not-allowed peer-disabled:opacity-40`}
                 >
                   {f.label}
                 </span>
@@ -161,7 +161,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
 
       {type === "weekly" && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-ink">Jours</legend>
+          <legend className="mb-2 text-sm font-medium text-text">Jours</legend>
           <div className="flex gap-1.5">
             {DAYS.map((d) => {
               const on = days.includes(d.n);
@@ -174,7 +174,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
                   title={d.long}
                   onClick={() => setDays(on ? days.filter((x) => x !== d.n) : [...days, d.n].sort())}
                   className={`size-10 rounded-full border text-sm font-semibold transition ${
-                    on ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40"
+                    on ? "border-secondary bg-secondary text-on-secondary" : "border-border bg-surface text-text hover:border-text/40"
                   }`}
                 >
                   {d.short}
@@ -210,10 +210,10 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
         </Field>
       </div>
 
-      <p role="status" className={`-mt-2 text-sm ${next ? "text-sage" : "text-clay-dark"}`}>{preview}</p>
+      <p role="status" className={`-mt-2 text-sm ${next ? "text-success" : "text-accent-text"}`}>{preview}</p>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-ink">Canaux</legend>
+        <legend className="mb-2 text-sm font-medium text-text">Canaux</legend>
         <div className="grid grid-cols-2 gap-2">
           {CHANNELS.map((c) => {
             const on = channels.includes(c.key);
@@ -221,7 +221,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
               <label
                 key={c.key}
                 className={`flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-sm ${
-                  c.soon ? "cursor-not-allowed border-line text-stone" : "cursor-pointer border-line bg-white has-[:checked]:border-ink"
+                  c.soon ? "cursor-not-allowed border-border text-text-muted" : "cursor-pointer border-border bg-surface has-[:checked]:border-text"
                 }`}
               >
                 <input
@@ -229,10 +229,10 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
                   checked={on}
                   disabled={c.soon}
                   onChange={() => setChannels(on ? channels.filter((x) => x !== c.key) : [...channels, c.key])}
-                  className="size-4 accent-ink"
+                  className="size-4 accent-text"
                 />
                 <span className="min-w-0 flex-1">{CHANNEL_LABELS[c.key]}</span>
-                {c.soon && <span className="text-[11px] text-stone">Bientôt</span>}
+                {c.soon && <span className="text-[11px] text-text-muted">Bientôt</span>}
               </label>
             );
           })}
@@ -255,10 +255,10 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
         </Select>
       </Field>
 
-      <div className="flex items-start justify-between gap-4 rounded-field border border-line bg-white p-4">
+      <div className="flex items-start justify-between gap-4 rounded-field border border-border bg-surface p-4">
         <div>
-          <p className="text-sm font-medium text-ink" id={`${id}-ins`}>Rappel insistant</p>
-          <p className="mt-0.5 text-xs text-stone">
+          <p className="text-sm font-medium text-text" id={`${id}-ins`}>Rappel insistant</p>
+          <p className="mt-0.5 text-xs text-text-muted">
             Si tu n&apos;ouvres pas la notification : WhatsApp / SMS puis appel (bientôt).
           </p>
         </div>
@@ -278,8 +278,8 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
       </div>
 
       {reminder && confirmDelete && (
-        <div role="alertdialog" aria-label="Confirmer la suppression" className="flex flex-col gap-3 rounded-field bg-clay/10 p-4">
-          <p className="text-sm text-clay-dark">Supprimer « {reminder.title} » ? Cette action est définitive.</p>
+        <div role="alertdialog" aria-label="Confirmer la suppression" className="flex flex-col gap-3 rounded-field bg-accent/10 p-4">
+          <p className="text-sm text-accent-text">Supprimer « {reminder.title} » ? Cette action est définitive.</p>
           <div className="flex gap-2">
             <Button
               type="button"

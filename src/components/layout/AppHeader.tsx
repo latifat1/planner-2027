@@ -13,13 +13,13 @@ async function UserMenuLoader() {
 export function AppHeader() {
   return (
     <header className="flex items-center justify-between py-5 sm:py-8 lg:hidden">
-      <Link href="/accueil" className="font-display text-xl font-semibold text-ink sm:text-2xl">
-        Planner<span className="text-clay">.</span>2027
+      <Link href="/accueil" className="font-display text-xl font-semibold text-text sm:text-2xl">
+        Planner<span className="text-accent">.</span>2027
       </Link>
 
       <div className="flex items-center gap-3">
         <RemindersBell />
-        <Suspense fallback={<div className="size-11 animate-pulse rounded-full bg-line" />}>
+        <Suspense fallback={<div className="size-11 animate-pulse rounded-full bg-border" />}>
           <UserMenuLoader />
         </Suspense>
       </div>

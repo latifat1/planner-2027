@@ -13,7 +13,7 @@ import {
   PlayIcon,
 } from "@/components/icons";
 
-const FALLBACK_BG = ["bg-umber", "bg-slate", "bg-moss", "bg-taupe", "bg-ink", "bg-clay-dark"];
+const FALLBACK_BG = ["bg-tile-umber", "bg-tile-slate", "bg-tile-moss", "bg-tile-taupe", "bg-tile-ink", "bg-tile-clay"];
 
 /** "15 janv." (current planning year) or "15 janv. 2028". */
 function formatPillDate(iso: string): string {
@@ -28,7 +28,7 @@ function formatPillDate(iso: string): string {
 }
 
 const iconButton =
-  "flex size-8 items-center justify-center rounded-full bg-cream/95 text-ink shadow-sm transition hover:bg-white";
+  "flex size-8 items-center justify-center rounded-full bg-background/95 text-text shadow-sm transition hover:bg-surface";
 
 type TileProps = {
   tile: VisionTile;
@@ -63,7 +63,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "g
 
   return (
     <div
-      className={`group relative min-h-0 overflow-hidden rounded-[14px] ${canvas ? "@container size-full" : ""} ${hasImage ? "bg-slate" : bg} ${className}`}
+      className={`group relative min-h-0 overflow-hidden rounded-[14px] ${canvas ? "@container size-full" : ""} ${hasImage ? "bg-tile-slate" : bg} ${className}`}
     >
       {playing && tile.video ? (
         <>
@@ -150,7 +150,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "g
               type="button"
               onClick={() => setPlaying(true)}
               aria-label={`Lire la vidéo${tile.word ? ` : ${tile.word}` : ""}`}
-              className={`${NO_DRAG} absolute left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-cream/95 pl-0.5 text-ink shadow-md transition hover:scale-105 ${
+              className={`${NO_DRAG} absolute left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background/95 pl-0.5 text-text shadow-md transition hover:scale-105 ${
                 // Canvas: scales with the tile and sits higher, so the word fits below.
                 canvas ? "top-[38%] size-[clamp(1.75rem,16cqw,3rem)]" : "top-1/2 size-12"
               }`}
@@ -185,7 +185,7 @@ export function Tile({ tile, index, goalTitle, className = "", onEdit, mode = "g
 
           {/* Date / goal pill */}
           {pill && (
-            <span className="pointer-events-none absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-full bg-cream/95 px-2.5 py-1 text-[11px] font-medium text-ink shadow-sm">
+            <span className="pointer-events-none absolute bottom-2 left-2 z-10 inline-flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-full bg-background/95 px-2.5 py-1 text-[11px] font-medium text-text shadow-sm">
               <CalendarIcon width={12} height={12} className="shrink-0" />
               <span className="truncate">{pill}</span>
             </span>

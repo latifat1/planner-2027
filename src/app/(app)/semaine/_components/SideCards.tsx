@@ -24,7 +24,7 @@ export function SideCards({ weekStart, days, todayIso, data, unscheduled }: Side
     <aside className="mt-4 flex min-w-0 flex-col gap-4 md:mt-0">
       <TopThreeCard weekStart={weekStart} priorities={data.priorities} ready={data.weekTablesReady} />
       <HabitsCard days={days} todayIso={todayIso} habits={data.habits} ready={data.weekTablesReady} />
-      <section className="rounded-card bg-sand p-5">{unscheduled}</section>
+      <section className="rounded-card bg-surface-muted p-5">{unscheduled}</section>
     </aside>
   );
 }
@@ -35,7 +35,7 @@ export function SideCards({ weekStart, days, todayIso, data, unscheduled }: Side
 
 function TopThreeCard({ weekStart, priorities, ready }: { weekStart: string; priorities: WeekData["priorities"]; ready: boolean }) {
   return (
-    <section aria-labelledby="top3" className="rounded-card bg-clay p-5 text-white">
+    <section aria-labelledby="top3" className="rounded-card bg-accent p-5 text-on-accent">
       <h2 id="top3" className={cardTitle}>Top 3 de la semaine</h2>
       {ready ? (
         <ol className="mt-2 flex flex-col">
@@ -49,7 +49,7 @@ function TopThreeCard({ weekStart, priorities, ready }: { weekStart: string; pri
           ))}
         </ol>
       ) : (
-        <p className="mt-2 text-sm text-white/80">{MIGRATION_NOTE}</p>
+        <p className="mt-2 text-sm text-on-accent/80">{MIGRATION_NOTE}</p>
       )}
     </section>
   );
@@ -84,7 +84,7 @@ function PriorityRow({
   }
 
   return (
-    <li className="flex items-center gap-2 border-b border-white/30 py-2">
+    <li className="flex items-center gap-2 border-b border-on-accent/30 py-2">
       <span className="w-5 font-display text-lg">{position}.</span>
       <label htmlFor={id} className="sr-only">Priorité {position}</label>
       <input
@@ -95,7 +95,7 @@ function PriorityRow({
         onBlur={saveTitle}
         onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
         placeholder="Ma priorité…"
-        className={`min-w-0 flex-1 bg-transparent text-sm text-white placeholder:text-white/50 focus:outline-none ${done ? "line-through opacity-70" : ""}`}
+        className={`min-w-0 flex-1 bg-transparent text-sm text-on-accent placeholder:text-on-accent/50 focus:outline-none ${done ? "line-through opacity-70" : ""}`}
       />
       <input
         type="checkbox"
@@ -110,9 +110,9 @@ function PriorityRow({
             if (r.error) setError(r.error);
           });
         }}
-        className="size-4 shrink-0 cursor-pointer accent-white disabled:opacity-40"
+        className="size-4 shrink-0 cursor-pointer accent-on-accent disabled:opacity-40"
       />
-      {error && <span role="alert" className="text-xs text-white">{error}</span>}
+      {error && <span role="alert" className="text-xs text-on-accent">{error}</span>}
     </li>
   );
 }
@@ -129,17 +129,17 @@ function HabitsCard({ days, todayIso, habits, ready }: { days: WeekDay[]; todayI
   const full = habits.length >= 6;
 
   return (
-    <section aria-labelledby={`${id}-t`} className="rounded-card border border-line bg-white p-5">
-      <h2 id={`${id}-t`} className={`${cardTitle} text-sage`}>Habitudes</h2>
+    <section aria-labelledby={`${id}-t`} className="rounded-card border border-border bg-surface p-5">
+      <h2 id={`${id}-t`} className={`${cardTitle} text-success`}>Habitudes</h2>
       {!ready ? (
-        <p className="mt-2 text-sm text-stone">{MIGRATION_NOTE}</p>
+        <p className="mt-2 text-sm text-text-muted">{MIGRATION_NOTE}</p>
       ) : (
         <>
           <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
             <span />
             <span className="flex gap-1" aria-hidden>
               {days.map((d) => (
-                <span key={d.iso} className={`w-5 text-center text-[10px] font-semibold ${d.iso === todayIso ? "text-clay-dark" : "text-stone"}`}>
+                <span key={d.iso} className={`w-5 text-center text-[10px] font-semibold ${d.iso === todayIso ? "text-accent-text" : "text-text-muted"}`}>
                   {d.short.slice(0, 1)}
                 </span>
               ))}
@@ -148,9 +148,9 @@ function HabitsCard({ days, todayIso, habits, ready }: { days: WeekDay[]; todayI
               <HabitRowView key={h.id} habit={h} days={days} onError={setError} />
             ))}
           </div>
-          {habits.length === 0 && <p className="mt-2 text-sm text-stone">Ajoute une habitude à suivre chaque jour.</p>}
+          {habits.length === 0 && <p className="mt-2 text-sm text-text-muted">Ajoute une habitude à suivre chaque jour.</p>}
           {full ? (
-            <p className="mt-3 text-xs text-stone">6 habitudes actives maximum.</p>
+            <p className="mt-3 text-xs text-text-muted">6 habitudes actives maximum.</p>
           ) : (
             <form
               className="mt-3 flex items-center gap-2"
@@ -173,11 +173,11 @@ function HabitsCard({ days, todayIso, habits, ready }: { days: WeekDay[]; todayI
                 disabled={pending}
                 onChange={(e) => setAdding(e.target.value)}
                 placeholder="+ Nouvelle habitude"
-                className="min-w-0 flex-1 border-b border-line bg-transparent py-1.5 text-sm placeholder:text-stone/60 focus:border-clay focus:outline-none"
+                className="min-w-0 flex-1 border-b border-border bg-transparent py-1.5 text-sm placeholder:text-text-muted/60 focus:border-accent focus:outline-none"
               />
             </form>
           )}
-          {error && <p role="alert" className="mt-2 text-xs text-clay-dark">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs text-accent-text">{error}</p>}
         </>
       )}
     </section>
@@ -228,14 +228,14 @@ function HabitRowView({ habit, days, onError }: { habit: HabitRow; days: WeekDay
                 });
               } else setTitle(habit.title);
             }}
-            className="min-w-0 flex-1 border-b border-clay bg-transparent text-sm focus:outline-none"
+            className="min-w-0 flex-1 border-b border-accent bg-transparent text-sm focus:outline-none"
           />
         ) : (
           <button
             type="button"
             onClick={() => setRenaming(true)}
             title="Cliquer pour renommer"
-            className="min-w-0 truncate text-left text-sm text-ink hover:text-clay-dark"
+            className="min-w-0 truncate text-left text-sm text-text hover:text-accent-text"
           >
             {title}
           </button>
@@ -250,7 +250,7 @@ function HabitRowView({ habit, days, onError }: { habit: HabitRow; days: WeekDay
           }
           aria-label={`Archiver l'habitude : ${habit.title}`}
           title="Archiver (l'historique est conservé)"
-          className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full text-stone/60 hover:bg-sand hover:text-clay-dark"
+          className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full text-text-muted/60 hover:bg-surface-muted hover:text-accent-text"
         >
           <CloseIcon width={12} height={12} />
         </button>
@@ -265,7 +265,7 @@ function HabitRowView({ habit, days, onError }: { habit: HabitRow; days: WeekDay
               aria-pressed={done}
               aria-label={`${habit.title}, ${d.long} ${d.day}`}
               onClick={() => toggle(d.iso)}
-              className={`size-5 rounded-full border transition ${done ? `${TILE_BG[habit.color]} border-transparent` : "border-ink/30 hover:border-ink"}`}
+              className={`size-5 rounded-full border transition ${done ? `${TILE_BG[habit.color]} border-transparent` : "border-text/30 hover:border-text"}`}
             />
           );
         })}

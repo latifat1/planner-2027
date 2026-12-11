@@ -74,7 +74,7 @@ type BarProps = {
 export function GoalProgressBar({ goalId, title, barClass, tone = "light", withLabel = true, thin = false }: BarProps) {
   const count = useGoalCount(goalId);
   const pct = percentOf(count);
-  const muted = tone === "dark" ? "text-white/70" : "text-stone";
+  const muted = tone === "dark" ? "text-inverse-text/70" : "text-text-muted";
 
   return (
     <div>
@@ -85,7 +85,7 @@ export function GoalProgressBar({ goalId, title, barClass, tone = "light", withL
         aria-valuemax={100}
         aria-valuenow={pct}
         aria-valuetext={count.total ? `${pct} %, ${count.done} tâches sur ${count.total}` : "Aucune tâche liée"}
-        className={`overflow-hidden rounded-full ${thin ? "h-1" : "h-1.5"} ${tone === "dark" ? "bg-white/15" : "bg-sand"}`}
+        className={`overflow-hidden rounded-full ${thin ? "h-1" : "h-1.5"} ${tone === "dark" ? "bg-inverse-text/15" : "bg-surface-muted"}`}
       >
         <div
           className={`h-full rounded-full transition-[width] duration-300 ${barClass}`}
@@ -95,11 +95,11 @@ export function GoalProgressBar({ goalId, title, barClass, tone = "light", withL
       {withLabel && (
         <p className={`mt-1 text-[11px] ${muted}`}>
           {count.total === 0 ? (
-            <Link href="/semaine" className="underline underline-offset-2 hover:text-clay-dark">
+            <Link href="/semaine" className="underline underline-offset-2 hover:text-accent-text">
               Ajoute des tâches pour suivre ta progression
             </Link>
           ) : pct === 100 ? (
-            <span className={tone === "dark" ? "font-medium text-white" : "font-medium text-sage"}>Objectif atteint ✓</span>
+            <span className={tone === "dark" ? "font-medium text-inverse-text" : "font-medium text-success"}>Objectif atteint ✓</span>
           ) : (
             `${count.done}/${count.total} tâche${count.total > 1 ? "s" : ""}`
           )}

@@ -38,12 +38,12 @@ const EDIT_TITLES: Record<VisionItemType, string> = {
 };
 
 const DEFAULT_TILES = [
-  { word: "Travail", bg: "bg-umber" },
-  { word: "Sport", bg: "bg-ink" },
-  { word: "Argent", bg: "bg-moss" },
-  { word: "Lecture", bg: "bg-taupe" },
-  { word: "Prière", bg: "bg-slate" },
-  { word: "Meilleure version de moi", bg: "bg-clay-dark" },
+  { word: "Travail", bg: "bg-tile-umber" },
+  { word: "Sport", bg: "bg-tile-ink" },
+  { word: "Argent", bg: "bg-tile-moss" },
+  { word: "Lecture", bg: "bg-tile-taupe" },
+  { word: "Prière", bg: "bg-tile-slate" },
+  { word: "Meilleure version de moi", bg: "bg-tile-clay" },
 ];
 // Hole-free placement for the 6 default tiles:
 // 2 cols: wide / 1+1 / 1+1 / wide · 3 cols: 2+1 / 1+1+1 / 3 · 4 cols: 2+1+1 / 1+1+2.
@@ -69,7 +69,7 @@ type VisionBoardProps = {
 };
 
 const grid =
-  "grid grid-flow-row-dense auto-rows-[140px] grid-cols-2 gap-2 rounded-card bg-sand p-2 md:auto-rows-[150px] md:grid-cols-3 lg:grid-cols-4";
+  "grid grid-flow-row-dense auto-rows-[140px] grid-cols-2 gap-2 rounded-card bg-surface-muted p-2 md:auto-rows-[150px] md:grid-cols-3 lg:grid-cols-4";
 
 export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -165,7 +165,7 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
       {/* Toolbar. lg+: compact single line with the page title (the page
           header is hidden there) and the help text in a tooltip. */}
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-3 hidden text-3xl font-semibold text-ink lg:block xl:text-4xl">Vision 2027</h1>
+        <h1 className="mr-3 hidden text-3xl font-semibold text-text lg:block xl:text-4xl">Vision 2027</h1>
         {addButtons}
         <div className="hidden items-center gap-2 md:ml-auto md:flex">
           {mosaicButton}
@@ -174,14 +174,14 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
               type="button"
               aria-describedby="vision-help"
               aria-label="Aide"
-              className="flex size-10 items-center justify-center rounded-full text-stone transition hover:bg-sand hover:text-ink"
+              className="flex size-10 items-center justify-center rounded-full text-text-muted transition hover:bg-surface-muted hover:text-text"
             >
               <InfoIcon />
             </button>
             <span
               id="vision-help"
               role="tooltip"
-              className="invisible absolute top-full right-0 z-40 mt-2 w-72 rounded-field bg-ink px-4 py-3 text-xs leading-relaxed text-white opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
+              className="invisible absolute top-full right-0 z-40 mt-2 w-72 rounded-field bg-inverse px-4 py-3 text-xs leading-relaxed text-inverse-text opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100"
             >
               Glisse pour placer · coin blanc pour agrandir · clic pour modifier ·
               flèches du clavier pour déplacer l&apos;élément sélectionné. Chaque élément peut
@@ -194,7 +194,7 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
               onClick={enterFullscreen}
               aria-label="Plein écran"
               title="Plein écran"
-              className="flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-clay hover:text-clay-dark"
+              className="flex size-10 items-center justify-center rounded-full border border-border bg-surface text-text transition hover:border-accent hover:text-accent-text"
             >
               <ExpandIcon />
             </button>
@@ -206,7 +206,7 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
         <>
           {/* Phones: automatic grid in z order, no drag & drop. */}
           <div className="flex flex-col gap-2 md:hidden">
-            <p className="text-xs text-stone">Compose ton board sur tablette ou ordinateur.</p>
+            <p className="text-xs text-text-muted">Compose ton board sur tablette ou ordinateur.</p>
             <div className={grid}>
               {tiles.map((tile, i) => (
                 <Tile
@@ -226,12 +226,12 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
             ref={fullscreenRef}
             className={
               fullscreen
-                ? "fixed inset-0 z-50 flex flex-col gap-3 bg-cream p-4 pt-3"
+                ? "fixed inset-0 z-50 flex flex-col gap-3 bg-background p-4 pt-3"
                 : "hidden md:block"
             }
           >
             {fullscreen && (
-              <div className="flex flex-wrap items-center justify-center gap-2 self-center rounded-full bg-white/95 p-1.5 shadow-lg">
+              <div className="flex flex-wrap items-center justify-center gap-2 self-center rounded-full bg-surface/95 p-1.5 shadow-lg">
                 {addButtons}
                 {mosaicButton}
                 <button
@@ -266,9 +266,9 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
             ))}
           </div>
           <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div className="max-w-sm rounded-card bg-cream p-6 text-center shadow-lg">
+            <div className="max-w-sm rounded-card bg-background p-6 text-center shadow-lg">
               <h2 className="text-2xl font-semibold">Ton vision board est vide</h2>
-              <p className="mt-2 text-sm text-stone">
+              <p className="mt-2 text-sm text-text-muted">
                 Ajoute des images, des vidéos, des liens et des notes qui te rappellent
                 où tu vas en 2027.
               </p>
@@ -287,9 +287,9 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
       <Sheet open={panel !== null} onClose={close} title={panelTitle}>
         {panel?.kind === "mosaic" && (
           <div className="flex flex-col gap-4">
-            <p className="text-stone">
+            <p className="text-text-muted">
               Tous les éléments vont être réorganisés en une mosaïque propre, sans
-              chevauchement. <strong className="text-ink">Ta composition actuelle sera remplacée.</strong>
+              chevauchement. <strong className="text-text">Ta composition actuelle sera remplacée.</strong>
             </p>
             <FormMessage error={mosaicError} />
             <div className="flex flex-wrap gap-2">
@@ -309,7 +309,7 @@ export function VisionBoard({ userId, tiles, goals }: VisionBoardProps) {
                 key={type}
                 type="button"
                 onClick={() => setPanel({ kind: "add", type })}
-                className="rounded-card border border-line bg-white p-5 text-left font-display text-xl font-semibold transition hover:border-clay"
+                className="rounded-card border border-border bg-surface p-5 text-left font-display text-xl font-semibold transition hover:border-accent"
               >
                 + {TYPE_LABELS[type]}
               </button>

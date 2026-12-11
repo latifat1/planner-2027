@@ -41,7 +41,7 @@ export function UserMenu({ avatarUrl, firstName }: UserMenuProps) {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="Ouvrir le menu du compte"
-        className="flex size-11 items-center justify-center overflow-hidden rounded-full border border-line bg-sand text-stone transition hover:border-clay"
+        className="flex size-11 items-center justify-center overflow-hidden rounded-full border border-border bg-surface-muted text-text-muted transition hover:border-accent"
       >
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL, already resized
@@ -55,16 +55,16 @@ export function UserMenu({ avatarUrl, firstName }: UserMenuProps) {
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-field border border-line bg-white py-1 shadow-lg"
+          className="absolute right-0 z-20 mt-2 w-52 overflow-hidden rounded-field border border-border bg-surface py-1 shadow-lg"
         >
           {firstName && (
-            <p className="truncate px-4 pt-2 pb-1 text-xs text-stone">{firstName}</p>
+            <p className="truncate px-4 pt-2 pb-1 text-xs text-text-muted">{firstName}</p>
           )}
           <Link
             href="/accueil#profil"
             role="menuitem"
             onClick={() => setOpen(false)}
-            className="block px-4 py-2.5 text-sm text-ink hover:bg-sand"
+            className="block px-4 py-2.5 text-sm text-text hover:bg-surface-muted"
           >
             Mon profil
           </Link>
@@ -72,7 +72,7 @@ export function UserMenu({ avatarUrl, firstName }: UserMenuProps) {
             <button
               type="submit"
               role="menuitem"
-              className="block w-full px-4 py-2.5 text-left text-sm text-clay-dark hover:bg-sand"
+              className="block w-full px-4 py-2.5 text-left text-sm text-accent-text hover:bg-surface-muted"
             >
               Se déconnecter
             </button>

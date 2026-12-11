@@ -22,28 +22,28 @@ export const normalizeArea = (v: string): GoalArea => (isGoalArea(v) ? v : "Autr
 
 /** Text + bar color per area (all from globals.css tokens, readable on white). */
 export const AREA_STYLES: Record<GoalArea, { text: string; bar: string }> = {
-  Travail: { text: "text-clay-dark", bar: "bg-clay" },
-  Argent: { text: "text-sage", bar: "bg-sage" },
-  Sport: { text: "text-ocean", bar: "bg-ocean" },
-  Santé: { text: "text-moss", bar: "bg-moss" },
-  Relations: { text: "text-taupe", bar: "bg-taupe" },
-  Spiritualité: { text: "text-umber", bar: "bg-umber" },
-  "Développement perso": { text: "text-slate", bar: "bg-slate" },
-  Autre: { text: "text-stone", bar: "bg-stone" },
+  Travail: { text: "text-accent-text", bar: "bg-accent" },
+  Argent: { text: "text-tile-sage-text", bar: "bg-tile-sage" },
+  Sport: { text: "text-tile-ocean-text", bar: "bg-tile-ocean" },
+  Santé: { text: "text-tile-moss-text", bar: "bg-tile-moss" },
+  Relations: { text: "text-tile-taupe-text", bar: "bg-tile-taupe" },
+  Spiritualité: { text: "text-tile-umber-text", bar: "bg-tile-umber" },
+  "Développement perso": { text: "text-tile-slate-text", bar: "bg-tile-slate" },
+  Autre: { text: "text-text-muted", bar: "bg-text-muted" },
 };
 
 /** Tile background colors (vision_items.color). */
 export const TILE_COLORS: TileColor[] = ["clay", "sage", "ocean", "umber", "taupe", "moss", "slate", "ink"];
 
 export const TILE_BG: Record<TileColor, string> = {
-  clay: "bg-clay-dark",
-  sage: "bg-sage",
-  ocean: "bg-ocean",
-  umber: "bg-umber",
-  taupe: "bg-taupe",
-  moss: "bg-moss",
-  slate: "bg-slate",
-  ink: "bg-ink",
+  clay: "bg-tile-clay",
+  sage: "bg-tile-sage",
+  ocean: "bg-tile-ocean",
+  umber: "bg-tile-umber",
+  taupe: "bg-tile-taupe",
+  moss: "bg-tile-moss",
+  slate: "bg-tile-slate",
+  ink: "bg-tile-ink",
 };
 
 export const TILE_COLOR_LABELS: Record<TileColor, string> = {

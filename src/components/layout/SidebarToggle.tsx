@@ -9,7 +9,7 @@ const chevron = (direction: "right" | "left") => (
 );
 
 const buttonClass =
-  "flex size-8 shrink-0 items-center justify-center rounded-field border border-line bg-white text-ink transition hover:border-clay";
+  "flex size-8 shrink-0 items-center justify-center rounded-field border border-border bg-surface text-text transition hover:border-accent";
 
 /** Rail button: opens the drawer. Focus comes back here when it closes. */
 export function DrawerOpenButton() {

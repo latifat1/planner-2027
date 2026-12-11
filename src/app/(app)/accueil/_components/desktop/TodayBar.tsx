@@ -18,7 +18,7 @@ export function TodayBar({ date }: { date: React.ReactNode }) {
       <Link
         href="/calendrier"
         title="Ouvrir le calendrier"
-        className="text-xs font-medium tracking-[0.2em] text-stone uppercase transition hover:text-clay-dark"
+        className="text-xs font-medium tracking-[0.2em] text-text-muted uppercase transition hover:text-accent-text"
       >
         {date}
       </Link>

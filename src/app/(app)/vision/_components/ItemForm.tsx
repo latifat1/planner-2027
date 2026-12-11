@@ -169,7 +169,7 @@ export function ItemForm({ userId, goals, type, tile, onDone }: ItemFormProps) {
             required={!isEdit}
             disabled={pending}
             onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-            className="text-sm text-stone file:mr-3 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-ink/85"
+            className="text-sm text-text-muted file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-4 file:py-2 file:text-sm file:font-medium file:text-on-secondary hover:file:bg-secondary/85"
           />
         </Field>
       )}
@@ -222,7 +222,7 @@ export function ItemForm({ userId, goals, type, tile, onDone }: ItemFormProps) {
 
       {(type === "note" || type === "link") && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-sm font-medium text-ink">Couleur</legend>
+          <legend className="mb-1.5 text-sm font-medium text-text">Couleur</legend>
           <div className="flex flex-wrap gap-2">
             {TILE_COLORS.map((c) => (
               <label key={c} className="cursor-pointer" title={TILE_COLOR_LABELS[c]}>
@@ -237,7 +237,7 @@ export function ItemForm({ userId, goals, type, tile, onDone }: ItemFormProps) {
                 <span className="sr-only">{TILE_COLOR_LABELS[c]}</span>
                 <span
                   aria-hidden
-                  className={`block size-8 rounded-full ring-offset-2 ring-offset-cream peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-clay ${TILE_BG[c]}`}
+                  className={`block size-8 rounded-full ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${TILE_BG[c]}`}
                 />
               </label>
             ))}
@@ -272,8 +272,8 @@ export function ItemForm({ userId, goals, type, tile, onDone }: ItemFormProps) {
 
       {isEdit &&
         (confirmDelete ? (
-          <div className="flex flex-col gap-2 rounded-field bg-clay/10 p-4">
-            <p className="text-sm text-clay-dark">Supprimer cet élément définitivement ?</p>
+          <div className="flex flex-col gap-2 rounded-field bg-accent/10 p-4">
+            <p className="text-sm text-accent-text">Supprimer cet élément définitivement ?</p>
             <div className="flex gap-2">
               <Button type="button" onClick={remove} disabled={pending}>
                 Oui, supprimer

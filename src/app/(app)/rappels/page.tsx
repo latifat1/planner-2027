@@ -19,13 +19,13 @@ function RemindersSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-6">
       <div className="flex flex-col gap-4 lg:order-2">
-        <div className="h-40 animate-pulse rounded-card bg-sand" />
-        <div className="h-72 animate-pulse rounded-card bg-sand" />
+        <div className="h-40 animate-pulse rounded-card bg-surface-muted" />
+        <div className="h-72 animate-pulse rounded-card bg-surface-muted" />
       </div>
       <div className="flex flex-col gap-2.5 lg:order-1">
-        <div className="h-11 animate-pulse rounded-field bg-line" />
+        <div className="h-11 animate-pulse rounded-field bg-border" />
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="h-[92px] animate-pulse rounded-card bg-sand" />
+          <div key={i} className="h-[92px] animate-pulse rounded-card bg-surface-muted" />
         ))}
       </div>
     </div>
@@ -37,8 +37,8 @@ export default function RemindersPage({ searchParams }: PageProps<"/rappels">) {
     <main className="flex flex-col gap-6 pb-8">
       <header className="flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium tracking-[0.2em] text-stone uppercase">Pour ne rien oublier</p>
-          <h1 className="mt-1 text-4xl font-semibold text-ink sm:text-5xl">Mes rappels</h1>
+          <p className="text-xs font-medium tracking-[0.2em] text-text-muted uppercase">Pour ne rien oublier</p>
+          <h1 className="mt-1 text-4xl font-semibold text-text sm:text-5xl">Mes rappels</h1>
         </div>
         <Link href="/accueil" className={buttonClasses("secondary", "shrink-0")}>
           <ArrowLeftIcon width={16} height={16} /> Accueil

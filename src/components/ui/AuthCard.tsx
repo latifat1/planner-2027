@@ -14,16 +14,16 @@ export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
       <div className="w-full max-w-md">
         <Link
           href="/"
-          className="mb-8 block text-center font-display text-2xl text-ink"
+          className="mb-8 block text-center font-display text-2xl text-text"
         >
-          Planner <span className="text-clay">2027</span>
+          Planner <span className="text-accent">2027</span>
         </Link>
-        <div className="rounded-card border border-line bg-white p-8 shadow-sm">
-          <h1 className="text-3xl text-ink">{title}</h1>
-          {subtitle && <p className="mt-2 text-stone">{subtitle}</p>}
+        <div className="rounded-card border border-border bg-surface p-8 shadow-sm">
+          <h1 className="text-3xl text-text">{title}</h1>
+          {subtitle && <p className="mt-2 text-text-muted">{subtitle}</p>}
           <div className="mt-6">{children}</div>
         </div>
-        {footer && <p className="mt-6 text-center text-sm text-stone">{footer}</p>}
+        {footer && <p className="mt-6 text-center text-sm text-text-muted">{footer}</p>}
       </div>
     </main>
   );

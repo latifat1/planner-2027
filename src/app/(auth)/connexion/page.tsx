@@ -30,7 +30,7 @@ export default function SignInPage({ searchParams }: PageProps<"/connexion">) {
       footer={
         <>
           Pas encore de compte ?{" "}
-          <Link href="/inscription" className="font-medium text-clay-dark hover:underline">
+          <Link href="/inscription" className="font-medium text-accent-text hover:underline">
             Créer un compte
           </Link>
         </>

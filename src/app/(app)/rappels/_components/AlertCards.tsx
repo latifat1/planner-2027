@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select, fieldClasses } from "@/components/ui/fields";
 import { FormMessage } from "@/components/ui/FormMessage";
 
-const eyebrow = "font-sans text-xs font-semibold tracking-[0.18em] text-clay-dark uppercase";
+const eyebrow = "font-sans text-xs font-semibold tracking-[0.18em] text-accent-text uppercase";
 const MIGRATION_NOTE = "Réglages disponibles après la mise à jour de la base (migration reminders).";
 
 /** "22:00" → "22h", "07:30" → "7h30" */
@@ -26,22 +26,22 @@ export function ChannelsCard() {
     { name: "WhatsApp", status: "Bientôt disponible", on: false },
   ];
   return (
-    <section aria-labelledby="channels-title" className="rounded-card border border-line bg-white p-5">
+    <section aria-labelledby="channels-title" className="rounded-card border border-border bg-surface p-5">
       <h2 id="channels-title" className={eyebrow}>Comment me prévenir</h2>
       <ul className="mt-3 grid gap-2 sm:grid-cols-3">
         {channels.map((c) => (
           <li
             key={c.name}
             className={`flex items-baseline justify-between gap-2 rounded-field border px-4 py-3 sm:block ${
-              c.on ? "border-ink bg-sand" : "border-line bg-white"
+              c.on ? "border-text bg-surface-muted" : "border-border bg-surface"
             }`}
           >
-            <p className={`text-sm font-semibold ${c.on ? "text-ink" : "text-ink/80"}`}>{c.name}</p>
-            <p className="text-xs text-stone sm:mt-0.5">{c.status}</p>
+            <p className={`text-sm font-semibold ${c.on ? "text-text" : "text-text/80"}`}>{c.name}</p>
+            <p className="text-xs text-text-muted sm:mt-0.5">{c.status}</p>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-stone">Tu peux déjà tout préparer : l&apos;envoi des rappels arrive bientôt.</p>
+      <p className="mt-3 text-xs text-text-muted">Tu peux déjà tout préparer : l&apos;envoi des rappels arrive bientôt.</p>
     </section>
   );
 }
@@ -80,11 +80,11 @@ function DelayPills({
             className={`rounded-full px-2.5 py-1.5 text-xs font-semibold whitespace-nowrap transition disabled:cursor-not-allowed ${
               dark
                 ? on
-                  ? "bg-white text-ink"
-                  : "bg-white/20 text-white hover:bg-white/30"
+                  ? "bg-surface text-text"
+                  : "bg-on-accent/20 text-on-accent hover:bg-on-accent/30"
                 : on
-                  ? "bg-ink text-white"
-                  : "bg-white text-ink hover:bg-white/70"
+                  ? "bg-secondary text-on-secondary"
+                  : "bg-surface text-text hover:bg-surface/70"
             }`}
           >
             {v} min
@@ -98,7 +98,7 @@ function DelayPills({
 const SoonBadge = ({ dark }: { dark?: boolean }) => (
   <span
     className={`rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${
-      dark ? "bg-white/20 text-white" : "bg-white text-stone"
+      dark ? "bg-on-accent/20 text-on-accent" : "bg-surface text-text-muted"
     }`}
   >
     Bientôt · Premium
@@ -131,14 +131,14 @@ export function InsistentCard({ settings: initial, ready }: { settings: AlertSet
   }
 
   const off = !settings.insistentEnabled;
-  const chip = "rounded-full bg-sand px-3 py-1.5 text-xs text-ink transition hover:bg-line";
+  const chip = "rounded-full bg-surface-muted px-3 py-1.5 text-xs text-text transition hover:bg-border";
 
   return (
-    <section aria-labelledby="insistent-title" className="rounded-card border border-ink bg-white p-5">
+    <section aria-labelledby="insistent-title" className="rounded-card border border-text bg-surface p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 id="insistent-title" className={eyebrow}>Rappel insistant</h2>
-          <p className="mt-1 text-sm text-ink">Si je n&apos;ouvre pas la notification, Planner insiste jusqu&apos;à l&apos;appel.</p>
+          <p className="mt-1 text-sm text-text">Si je n&apos;ouvre pas la notification, Planner insiste jusqu&apos;à l&apos;appel.</p>
         </div>
         <Switch
           checked={settings.insistentEnabled}
@@ -149,19 +149,19 @@ export function InsistentCard({ settings: initial, ready }: { settings: AlertSet
       </div>
 
       <ol className={`mt-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-1 ${off ? "opacity-50" : ""}`}>
-        <li className="rounded-field bg-sand p-3.5 lg:flex lg:items-center lg:justify-between lg:gap-3">
+        <li className="rounded-field bg-surface-muted p-3.5 lg:flex lg:items-center lg:justify-between lg:gap-3">
           <div>
-            <p className="text-xs font-medium text-stone">Étape 1</p>
-            <p className="mt-1 font-semibold text-ink">Notification</p>
+            <p className="text-xs font-medium text-text-muted">Étape 1</p>
+            <p className="mt-1 font-semibold text-text">Notification</p>
           </div>
-          <p className="mt-1 text-sm text-stone lg:mt-0">À l&apos;heure prévue</p>
+          <p className="mt-1 text-sm text-text-muted lg:mt-0">À l&apos;heure prévue</p>
         </li>
-        <li className="flex flex-col gap-2.5 rounded-field bg-sand p-3.5">
+        <li className="flex flex-col gap-2.5 rounded-field bg-surface-muted p-3.5">
           <div>
-            <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone">
+            <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-text-muted">
               Étape 2 · si non ouverte <SoonBadge />
             </p>
-            <p className="mt-1 font-semibold text-ink">WhatsApp / SMS</p>
+            <p className="mt-1 font-semibold text-text">WhatsApp / SMS</p>
           </div>
           <DelayPills
             label="Délai avant WhatsApp / SMS"
@@ -171,9 +171,9 @@ export function InsistentCard({ settings: initial, ready }: { settings: AlertSet
             onChange={(v) => save({ smsDelay: v }, { smsDelay: v })}
           />
         </li>
-        <li className="flex flex-col gap-2.5 rounded-field bg-clay p-3.5 text-white">
+        <li className="flex flex-col gap-2.5 rounded-field bg-accent p-3.5 text-on-accent">
           <div>
-            <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-white/85">
+            <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-on-accent/85">
               Étape 3 · toujours rien <SoonBadge dark />
             </p>
             <p className="mt-1 font-semibold">Appel vocal auto</p>
@@ -203,8 +203,8 @@ export function InsistentCard({ settings: initial, ready }: { settings: AlertSet
         </button>
       </div>
 
-      {!ready && <p className="mt-3 text-xs text-stone">{MIGRATION_NOTE}</p>}
-      {error && <p role="alert" className="mt-3 text-sm text-clay-dark">{error}</p>}
+      {!ready && <p className="mt-3 text-xs text-text-muted">{MIGRATION_NOTE}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-accent-text">{error}</p>}
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Réglages de l'appel">
         {editing && (
@@ -254,10 +254,10 @@ function CallSettingsForm({
       }}
     >
       <FormMessage error={error} />
-      {!ready && <p className="text-sm text-stone">{MIGRATION_NOTE}</p>}
+      {!ready && <p className="text-sm text-text-muted">{MIGRATION_NOTE}</p>}
 
       <fieldset disabled={!ready} className="flex flex-col gap-2 disabled:opacity-50">
-        <legend className="mb-2 text-sm font-medium text-ink">Pas d&apos;appel entre</legend>
+        <legend className="mb-2 text-sm font-medium text-text">Pas d&apos;appel entre</legend>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Début" htmlFor={`${id}-qs`}>
             <input id={`${id}-qs`} type="time" required value={quietStart} onChange={(e) => setQuietStart(e.target.value)} className={fieldClasses} />

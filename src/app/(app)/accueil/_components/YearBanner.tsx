@@ -46,11 +46,11 @@ export async function YearBanner() {
   return (
     <section
       aria-label="Mon année 2027"
-      className="rounded-card bg-ink px-5 py-5 text-white sm:px-6"
+      className="rounded-card bg-inverse px-5 py-5 text-inverse-text sm:px-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="font-sans text-sm font-semibold tracking-normal">Mon année 2027</h2>
-        <p className="text-sm text-white/85">{label}</p>
+        <p className="text-sm text-inverse-text/85">{label}</p>
       </div>
 
       <div
@@ -59,15 +59,15 @@ export async function YearBanner() {
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
-        className="mt-3 h-2.5 overflow-hidden rounded-full bg-white/20"
+        className="mt-3 h-2.5 overflow-hidden rounded-full bg-inverse-text/20"
       >
         <div
-          className="h-full rounded-full bg-clay"
+          className="h-full rounded-full bg-accent"
           style={{ width: `${Math.max(progress * 100, progress > 0 ? 1.5 : 0)}%` }}
         />
       </div>
 
-      <p className="mt-3 flex items-center gap-2 text-sm text-white/85">
+      <p className="mt-3 flex items-center gap-2 text-sm text-inverse-text/85">
         <BellIcon width={16} height={16} className="shrink-0" />
         {next?.next_run_at ? (
           <span>
@@ -76,7 +76,7 @@ export async function YearBanner() {
         ) : (
           <span>
             Aucun rappel pour l&apos;instant ·{" "}
-            <Link href="/rappels" className="font-medium text-white underline underline-offset-4">
+            <Link href="/rappels" className="font-medium text-inverse-text underline underline-offset-4">
               Créer un rappel
             </Link>
           </span>

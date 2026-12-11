@@ -82,7 +82,7 @@ export function EditableField({
     });
   }
 
-  const inputClasses = `w-full rounded-field border border-clay bg-white px-3 py-1 text-ink focus:outline-none focus:ring-2 focus:ring-clay/20 ${className}`;
+  const inputClasses = `w-full rounded-field border border-accent bg-surface px-3 py-1 text-text focus:outline-none focus:ring-2 focus:ring-accent/20 ${className}`;
 
   return (
     <div className="w-full">
@@ -127,7 +127,7 @@ export function EditableField({
             disabled={pending}
             aria-label={`Modifier : ${label}`}
             title="Cliquer pour modifier"
-            className={`-mx-2 w-[calc(100%+1rem)] cursor-text rounded-field px-2 text-center transition-colors sm:text-left hover:bg-sand focus-visible:bg-sand disabled:cursor-wait disabled:opacity-60 ${className} ${displayClassName} ${value ? "" : "italic opacity-60"}`}
+            className={`-mx-2 w-[calc(100%+1rem)] cursor-text rounded-field px-2 text-center transition-colors sm:text-left hover:bg-surface-muted focus-visible:bg-surface-muted disabled:cursor-wait disabled:opacity-60 ${className} ${displayClassName} ${value ? "" : "italic opacity-60"}`}
           >
             {value ? (quoted ? `« ${value} »` : value) : placeholder}
           </button>
@@ -135,12 +135,12 @@ export function EditableField({
       )}
 
       {pending && (
-        <p role="status" className="mt-1 text-xs text-stone">
+        <p role="status" className="mt-1 text-xs text-text-muted">
           Enregistrement…
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-1 text-xs text-clay-dark">
+        <p role="alert" className="mt-1 text-xs text-accent-text">
           {error}
         </p>
       )}

@@ -22,8 +22,8 @@ export async function GoalsCard() {
           {goals.map((g, i) => (
             <li key={g.id} className={shortHide(i, 3)}>
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="truncate font-medium text-ink">{g.title}</span>
-                <GoalPercent goalId={g.id} className="shrink-0 text-stone" />
+                <span className="truncate font-medium text-text">{g.title}</span>
+                <GoalPercent goalId={g.id} className="shrink-0 text-text-muted" />
               </div>
               <div className="mt-1">
                 <GoalProgressBar goalId={g.id} title={g.title} barClass={AREA_STYLES[normalizeArea(g.area)].bar} />

@@ -40,19 +40,19 @@ export function TaskToggle({ task, size = "sm" }: { task: DayTask; size?: "xs" |
         type="checkbox"
         checked={done}
         onChange={(e) => onChange(e.target.checked)}
-        className={`shrink-0 cursor-pointer accent-clay ${size === "xs" ? "size-3" : "size-4"}`}
+        className={`shrink-0 cursor-pointer accent-accent ${size === "xs" ? "size-3" : "size-4"}`}
       />
-      <span className={`truncate ${done ? "text-stone line-through" : "text-ink"}`}>{task.title}</span>
-      {error && size === "sm" && <span role="alert" className="ml-auto shrink-0 text-xs text-clay-dark">{error}</span>}
+      <span className={`truncate ${done ? "text-text-muted line-through" : "text-text"}`}>{task.title}</span>
+      {error && size === "sm" && <span role="alert" className="ml-auto shrink-0 text-xs text-accent-text">{error}</span>}
     </label>
   );
 }
 
-const FALLBACK_BG = ["bg-umber", "bg-slate", "bg-moss", "bg-taupe", "bg-ink", "bg-clay-dark"];
+const FALLBACK_BG = ["bg-tile-umber", "bg-tile-slate", "bg-tile-moss", "bg-tile-taupe", "bg-tile-ink", "bg-tile-clay"];
 
 /** Vision board thumbnail with its word (as in docs/maquette/janvier.png). */
 export function VisionChip({ tile, tall = false }: { tile: VisionTile; tall?: boolean }) {
-  const bg = tile.imageUrl ? "bg-slate" : tile.color ? TILE_BG[tile.color] : FALLBACK_BG[tile.z % FALLBACK_BG.length];
+  const bg = tile.imageUrl ? "bg-tile-slate" : tile.color ? TILE_BG[tile.color] : FALLBACK_BG[tile.z % FALLBACK_BG.length];
   return (
     <span
       className={`relative flex items-center justify-center overflow-hidden rounded-[8px] px-1.5 ${tall ? "h-11" : "h-7"} ${bg}`}
@@ -72,7 +72,7 @@ export function VisionChip({ tile, tall = false }: { tile: VisionTile; tall?: bo
 export function EventChip({ event }: { event: CalendarEvent }) {
   const time = formatTime(event.time);
   return (
-    <span className="flex min-w-0 items-center gap-1.5 rounded-md bg-sand/80 px-1.5 py-0.5 text-[11px] text-ink">
+    <span className="flex min-w-0 items-center gap-1.5 rounded-md bg-surface-muted/80 px-1.5 py-0.5 text-[11px] text-text">
       <span aria-hidden className={`size-2 shrink-0 rounded-full ${TILE_BG[event.color]}`} />
       <span className="truncate">
         {time && <span className="font-semibold">{time} </span>}
@@ -84,7 +84,7 @@ export function EventChip({ event }: { event: CalendarEvent }) {
 
 export function GoalChip({ goal }: { goal: GoalSummary }) {
   return (
-    <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium text-sage" title={`Objectif : ${goal.title}`}>
+    <span className="flex min-w-0 items-center gap-1 text-[11px] font-medium text-success" title={`Objectif : ${goal.title}`}>
       <span aria-hidden>◎</span>
       <span className="truncate">{goal.title}</span>
     </span>
@@ -109,9 +109,9 @@ export function dayDots(items: DayItems | undefined): string[] {
   if (!items) return [];
   const dots = [
     ...items.events.map((e) => TILE_BG[e.color]),
-    ...(items.vision.length ? ["bg-clay"] : []),
-    ...(items.goals.length ? ["bg-sage"] : []),
-    ...(items.tasks.length ? ["bg-ink"] : []),
+    ...(items.vision.length ? ["bg-accent"] : []),
+    ...(items.goals.length ? ["bg-success"] : []),
+    ...(items.tasks.length ? ["bg-text"] : []),
   ];
   return dots.slice(0, 4);
 }

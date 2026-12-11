@@ -63,7 +63,7 @@ export function RemindersView({ data, openNew }: { data: RemindersData; openNew:
       <section aria-labelledby="list-title" className="flex min-w-0 flex-col gap-3 lg:order-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 id="list-title" className="font-sans text-xs font-semibold tracking-[0.18em] text-clay-dark uppercase">
+            <h2 id="list-title" className="font-sans text-xs font-semibold tracking-[0.18em] text-accent-text uppercase">
               Mes rappels
             </h2>
             {counts.all > 0 && (
@@ -75,10 +75,10 @@ export function RemindersView({ data, openNew }: { data: RemindersData; openNew:
                     aria-pressed={filter === f.key}
                     onClick={() => setFilter(f.key)}
                     className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                      filter === f.key ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40"
+                      filter === f.key ? "border-secondary bg-secondary text-on-secondary" : "border-border bg-surface text-text hover:border-text/40"
                     }`}
                   >
-                    {f.label} <span className={filter === f.key ? "text-white/70" : "text-stone"}>{counts[f.key]}</span>
+                    {f.label} <span className={filter === f.key ? "text-on-secondary/70" : "text-text-muted"}>{counts[f.key]}</span>
                   </button>
                 ))}
               </div>
@@ -90,13 +90,13 @@ export function RemindersView({ data, openNew }: { data: RemindersData; openNew:
         </div>
 
         {error && (
-          <p role="alert" className="rounded-field bg-clay/10 px-4 py-2 text-sm text-clay-dark">{error}</p>
+          <p role="alert" className="rounded-field bg-accent/10 px-4 py-2 text-sm text-accent-text">{error}</p>
         )}
 
         {counts.all === 0 ? (
           <Suggestions ready={data.ready} onError={setError} />
         ) : shown.length === 0 ? (
-          <p className="rounded-card border border-dashed border-line px-5 py-8 text-center text-sm text-stone">
+          <p className="rounded-card border border-dashed border-border px-5 py-8 text-center text-sm text-text-muted">
             {FILTERS.find((f) => f.key === filter)?.empty}
           </p>
         ) : (
@@ -165,27 +165,27 @@ function ReminderRow({
       : "Date passée";
 
   return (
-    <li className="flex items-center gap-4 rounded-card border border-line bg-white py-3.5 pr-4 pl-4 sm:pr-5">
+    <li className="flex items-center gap-4 rounded-card border border-border bg-surface py-3.5 pr-4 pl-4 sm:pr-5">
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Modifier : ${r.title}`}
-        className="flex min-w-0 flex-1 items-stretch gap-4 rounded-field text-left focus-visible:ring-2 focus-visible:ring-clay focus-visible:outline-none"
+        className="flex min-w-0 flex-1 items-stretch gap-4 rounded-field text-left focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none"
       >
         <span aria-hidden className={`w-1 shrink-0 self-stretch rounded-full ${TILE_BG[r.color]} ${state.active ? "" : "opacity-40"}`} />
         <span className={`flex min-w-0 flex-col gap-0.5 ${state.active ? "" : "opacity-60"}`}>
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-ink">{r.title}</span>
+            <span className="font-semibold text-text">{r.title}</span>
             {r.is_insistent && (
-              <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">Insistant</span>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-on-secondary">Insistant</span>
             )}
           </span>
-          <span className="text-sm text-stone">{describeSchedule(r.schedule)}</span>
+          <span className="text-sm text-text-muted">{describeSchedule(r.schedule)}</span>
           <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-            <span className={state.active && state.next ? "font-medium text-ink" : "text-stone"}>{status}</span>
-            <span className="text-stone">{r.channels.map((c) => CHANNEL_LABELS[c]).join(" · ")}</span>
+            <span className={state.active && state.next ? "font-medium text-text" : "text-text-muted"}>{status}</span>
+            <span className="text-text-muted">{r.channels.map((c) => CHANNEL_LABELS[c]).join(" · ")}</span>
             {r.link && (
-              <span className="min-w-0 truncate text-clay-dark">
+              <span className="min-w-0 truncate text-accent-text">
                 {r.link.kind === "goal" ? "◎ Objectif" : "☐ Tâche"} : {r.link.title}
               </span>
             )}
@@ -209,8 +209,8 @@ function Suggestions({ ready, onError }: { ready: boolean; onError: (m: string |
   const keys = Object.keys(SUGGESTIONS) as SuggestionKey[];
 
   return (
-    <div className="rounded-card border border-dashed border-line bg-white/60 p-5">
-      <p className="text-sm text-ink">Aucun rappel pour l&apos;instant. Commence en un clic :</p>
+    <div className="rounded-card border border-dashed border-border bg-surface/60 p-5">
+      <p className="text-sm text-text">Aucun rappel pour l&apos;instant. Commence en un clic :</p>
       <ul className="mt-3 flex flex-col gap-2">
         {keys.map((key) => {
           const s = SUGGESTIONS[key];
@@ -230,14 +230,14 @@ function Suggestions({ ready, onError }: { ready: boolean; onError: (m: string |
                     setPending(null);
                   });
                 }}
-                className="flex w-full items-center gap-3 rounded-field border border-line bg-white px-4 py-3 text-left transition hover:border-clay disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full items-center gap-3 rounded-field border border-border bg-surface px-4 py-3 text-left transition hover:border-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <span aria-hidden className={`h-8 w-1 rounded-full ${TILE_BG[s.color]}`} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink">{s.title}</span>
-                  <span className="block text-xs text-stone">{s.hint}</span>
+                  <span className="block font-semibold text-text">{s.title}</span>
+                  <span className="block text-xs text-text-muted">{s.hint}</span>
                 </span>
-                <span className="text-sm font-medium text-clay-dark">{pending === key ? "Ajout…" : "+ Ajouter"}</span>
+                <span className="text-sm font-medium text-accent-text">{pending === key ? "Ajout…" : "+ Ajouter"}</span>
               </button>
             </li>
           );

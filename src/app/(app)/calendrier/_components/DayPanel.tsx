@@ -17,7 +17,7 @@ import { GoalPercent, GoalProgressBar } from "@/components/goals/GoalProgress";
 
 type Mode = { kind: "view" } | { kind: "task" } | { kind: "event"; event?: CalendarEvent };
 
-const sectionTitle = "text-xs font-semibold tracking-[0.15em] text-clay-dark uppercase";
+const sectionTitle = "text-xs font-semibold tracking-[0.15em] text-accent-text uppercase";
 
 export function DayPanel({
   iso,
@@ -48,7 +48,7 @@ export function DayPanel({
         </button>
       </div>
 
-      {empty && <p className="text-sm text-stone">Rien de prévu ce jour-là pour l&apos;instant.</p>}
+      {empty && <p className="text-sm text-text-muted">Rien de prévu ce jour-là pour l&apos;instant.</p>}
 
       {!!items?.events.length && (
         <section className="flex flex-col gap-2">
@@ -58,15 +58,15 @@ export function DayPanel({
               key={e.id}
               type="button"
               onClick={() => setMode({ kind: "event", event: e })}
-              className="flex items-start gap-3 rounded-field border border-line bg-white p-3 text-left transition hover:border-clay"
+              className="flex items-start gap-3 rounded-field border border-border bg-surface p-3 text-left transition hover:border-accent"
             >
               <span aria-hidden className={`mt-1.5 size-2.5 shrink-0 rounded-full ${TILE_BG[e.color]}`} />
               <span className="min-w-0">
-                <span className="block font-medium text-ink">
-                  {formatTime(e.time) && <span className="mr-1.5 text-stone">{formatTime(e.time)}</span>}
+                <span className="block font-medium text-text">
+                  {formatTime(e.time) && <span className="mr-1.5 text-text-muted">{formatTime(e.time)}</span>}
                   {e.title}
                 </span>
-                {e.note && <span className="mt-0.5 block text-sm text-stone">{e.note}</span>}
+                {e.note && <span className="mt-0.5 block text-sm text-text-muted">{e.note}</span>}
               </span>
             </button>
           ))}
@@ -77,11 +77,11 @@ export function DayPanel({
         <section className="flex flex-col gap-2">
           <h3 className={sectionTitle}>Tâches</h3>
           {items.tasks.map((t) => (
-            <div key={t.id} className="flex items-center gap-2 rounded-field border border-line bg-white px-3 py-2.5">
+            <div key={t.id} className="flex items-center gap-2 rounded-field border border-border bg-surface px-3 py-2.5">
               <div className="min-w-0 flex-1">
                 <TaskToggle task={t} />
               </div>
-              <span className="shrink-0 text-xs text-stone">{t.category === "work" ? "Travail" : "Perso"}</span>
+              <span className="shrink-0 text-xs text-text-muted">{t.category === "work" ? "Travail" : "Perso"}</span>
               <DeleteTaskButton id={t.id} title={t.title} />
             </div>
           ))}
@@ -107,10 +107,10 @@ export function DayPanel({
           {items.goals.map((g) => {
             const style = AREA_STYLES[normalizeArea(g.area)];
             return (
-              <div key={g.id} className="rounded-field border border-line bg-white p-3">
+              <div key={g.id} className="rounded-field border border-border bg-surface p-3">
                 <span className="flex items-baseline justify-between gap-3 text-sm">
-                  <Link href="/vision" className="font-medium text-ink hover:text-clay-dark">{g.title}</Link>
-                  <GoalPercent goalId={g.id} className="text-stone" />
+                  <Link href="/vision" className="font-medium text-text hover:text-accent-text">{g.title}</Link>
+                  <GoalPercent goalId={g.id} className="text-text-muted" />
                 </span>
                 <div className="mt-2">
                   <GoalProgressBar goalId={g.id} title={g.title} barClass={style.bar} />
@@ -132,7 +132,7 @@ function DeleteTaskButton({ id, title }: { id: string; title: string }) {
       disabled={pending}
       onClick={() => startTransition(async () => void (await deleteTask(id)))}
       aria-label={`Supprimer la tâche : ${title}`}
-      className="flex size-7 shrink-0 items-center justify-center rounded-full text-stone hover:bg-sand hover:text-clay-dark disabled:opacity-50"
+      className="flex size-7 shrink-0 items-center justify-center rounded-full text-text-muted hover:bg-surface-muted hover:text-accent-text disabled:opacity-50"
     >
       <CloseIcon width={14} height={14} />
     </button>
@@ -232,7 +232,7 @@ function EventForm({ iso, event, onDone }: { iso: string; event?: CalendarEvent;
         <input id={`${id}-time`} type="time" value={time} onChange={(e) => setTime(e.target.value)} className={fieldClasses} />
       </Field>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1.5 text-sm font-medium text-ink">Couleur</legend>
+        <legend className="mb-1.5 text-sm font-medium text-text">Couleur</legend>
         <div className="flex flex-wrap gap-2">
           {TILE_COLORS.map((c) => (
             <label key={c} className="cursor-pointer" title={TILE_COLOR_LABELS[c]}>
@@ -240,7 +240,7 @@ function EventForm({ iso, event, onDone }: { iso: string; event?: CalendarEvent;
               <span className="sr-only">{TILE_COLOR_LABELS[c]}</span>
               <span
                 aria-hidden
-                className={`block size-8 rounded-full ring-offset-2 ring-offset-cream peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-clay ${TILE_BG[c]}`}
+                className={`block size-8 rounded-full ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${TILE_BG[c]}`}
               />
             </label>
           ))}
@@ -255,8 +255,8 @@ function EventForm({ iso, event, onDone }: { iso: string; event?: CalendarEvent;
       </div>
       {event &&
         (confirmDelete ? (
-          <div className="flex flex-col gap-2 rounded-field bg-clay/10 p-4">
-            <p className="text-sm text-clay-dark">Supprimer cette date importante ?</p>
+          <div className="flex flex-col gap-2 rounded-field bg-accent/10 p-4">
+            <p className="text-sm text-accent-text">Supprimer cette date importante ?</p>
             <div className="flex gap-2">
               <Button
                 type="button"

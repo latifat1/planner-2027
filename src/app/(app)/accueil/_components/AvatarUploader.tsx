@@ -93,18 +93,18 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
           onClick={() => inputRef.current?.click()}
           disabled={pending}
           aria-label={avatarUrl ? "Changer ma photo" : "Ajouter ma photo"}
-          className="group relative block size-20 overflow-hidden rounded-full border-[3px] border-clay bg-sand xl:size-24 short:size-16"
+          className="group relative block size-20 overflow-hidden rounded-full border-[3px] border-accent bg-surface-muted xl:size-24 short:size-16"
         >
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- signed URL, already resized
             <img src={avatarUrl} alt="" className="size-full object-cover" />
           ) : (
-            <span className="flex size-full items-center justify-center text-stone">
+            <span className="flex size-full items-center justify-center text-text-muted">
               <UserIcon strokeWidth={1.5} className="size-8 short:size-7" />
             </span>
           )}
           <span
-            className={`absolute inset-0 flex items-center justify-center bg-ink/50 text-xs font-medium text-white transition-opacity ${
+            className={`absolute inset-0 flex items-center justify-center bg-scrim/50 text-xs font-medium text-white transition-opacity ${
               pending ? "opacity-100" : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
             }`}
           >
@@ -115,7 +115,7 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
         {error && (
           <p
             role="alert"
-            className="absolute top-full left-0 z-10 mt-2 w-60 rounded-field bg-white p-2 text-xs text-clay-dark shadow-md"
+            className="absolute top-full left-0 z-10 mt-2 w-60 rounded-field bg-surface p-2 text-xs text-accent-text shadow-md"
           >
             {error}
           </p>
@@ -126,17 +126,17 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
 
   return (
     <div className="flex shrink-0 flex-col items-center gap-4 lg:gap-3">
-      <div className="relative size-40 overflow-hidden rounded-full border-4 border-clay bg-sand sm:size-56 lg:size-32 xl:size-40">
+      <div className="relative size-40 overflow-hidden rounded-full border-4 border-accent bg-surface-muted sm:size-56 lg:size-32 xl:size-40">
         {avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL, already resized to 512px
           <img src={avatarUrl} alt="Ma photo de profil" className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center text-stone">
+          <div className="flex size-full items-center justify-center text-text-muted">
             <UserIcon strokeWidth={1.5} className="size-16 lg:size-12 xl:size-14" />
           </div>
         )}
         {pending && (
-          <div className="absolute inset-0 flex items-center justify-center bg-ink/40 text-sm font-medium text-white">
+          <div className="absolute inset-0 flex items-center justify-center bg-scrim/40 text-sm font-medium text-white">
             Envoi…
           </div>
         )}
@@ -153,7 +153,7 @@ export function AvatarUploader({ userId, avatarUrl, variant = "default" }: Avata
       </button>
 
       {error && (
-        <p role="alert" className="max-w-56 text-center text-sm text-clay-dark">
+        <p role="alert" className="max-w-56 text-center text-sm text-accent-text">
           {error}
         </p>
       )}

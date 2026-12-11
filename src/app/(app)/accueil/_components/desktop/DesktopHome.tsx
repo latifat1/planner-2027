@@ -14,7 +14,7 @@ async function GoalProgressScope({ children }: { children: React.ReactNode }) {
   return <GoalProgressProvider initial={await getGoalProgress()}>{children}</GoalProgressProvider>;
 }
 
-const cardSkeleton = "animate-pulse rounded-card border border-line bg-white";
+const cardSkeleton = "animate-pulse rounded-card border border-border bg-surface";
 
 /**
  * Desktop home (lg+), sized to the viewport so nothing scrolls:
@@ -27,7 +27,7 @@ export function DesktopHome() {
     <div className="hidden min-h-0 flex-col gap-5 lg:flex lg:h-[calc(100dvh-3rem)] xl:h-[calc(100dvh-4rem)] xl:gap-6 short:gap-4">
       <TodayBar
         date={
-          <Suspense fallback={<span className="inline-block h-3 w-48 animate-pulse rounded-full bg-line" />}>
+          <Suspense fallback={<span className="inline-block h-3 w-48 animate-pulse rounded-full bg-border" />}>
             <TodayDate />
           </Suspense>
         }
@@ -35,7 +35,7 @@ export function DesktopHome() {
 
       <Suspense
         fallback={
-          <div className="min-h-[270px] max-h-[410px] flex-[1.2] animate-pulse rounded-card bg-slate/80" />
+          <div className="min-h-[270px] max-h-[410px] flex-[1.2] animate-pulse rounded-card bg-tile-slate/80" />
         }
       >
         <VisionHero />
@@ -46,7 +46,7 @@ export function DesktopHome() {
           <div className="grid min-h-[210px] max-h-[400px] flex-1 grid-cols-3 gap-5 xl:gap-6 short:gap-4">
             <div className={cardSkeleton} />
             <div className={cardSkeleton} />
-            <div className="animate-pulse rounded-card bg-ink/90" />
+            <div className="animate-pulse rounded-card bg-inverse/90" />
           </div>
         }
       >
@@ -58,7 +58,7 @@ export function DesktopHome() {
             <Suspense fallback={<div className={cardSkeleton} />}>
               <GoalsCard />
             </Suspense>
-            <Suspense fallback={<div className="animate-pulse rounded-card bg-ink/90" />}>
+            <Suspense fallback={<div className="animate-pulse rounded-card bg-inverse/90" />}>
               <RemindersCard />
             </Suspense>
           </div>

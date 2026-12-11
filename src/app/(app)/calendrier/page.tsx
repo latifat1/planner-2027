@@ -26,14 +26,14 @@ async function CalendarLoader({ searchParams }: { searchParams: PageProps<"/cale
 function CalendarSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-5">
-      <div className="h-16 w-64 animate-pulse rounded-field bg-line" />
-      <div className="h-9 animate-pulse rounded-field bg-sand" />
+      <div className="h-16 w-64 animate-pulse rounded-field bg-border" />
+      <div className="h-9 animate-pulse rounded-field bg-surface-muted" />
       <div className="hidden grid-cols-7 gap-2 md:grid">
         {Array.from({ length: 35 }, (_, i) => (
-          <div key={i} className="h-[104px] animate-pulse rounded-field bg-sand" />
+          <div key={i} className="h-[104px] animate-pulse rounded-field bg-surface-muted" />
         ))}
       </div>
-      <div className="h-72 animate-pulse rounded-card bg-sand md:hidden" />
+      <div className="h-72 animate-pulse rounded-card bg-surface-muted md:hidden" />
     </div>
   );
 }

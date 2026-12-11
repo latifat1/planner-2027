@@ -32,10 +32,10 @@ export async function WeekCard() {
             key={d.iso}
             aria-current={d.isToday ? "date" : undefined}
             className={`flex flex-col items-center rounded-field py-1.5 short:py-1 ${
-              d.isToday ? "bg-clay text-white" : "bg-sand text-ink"
+              d.isToday ? "bg-accent text-on-accent" : "bg-surface-muted text-text"
             }`}
           >
-            <span className={`text-[10px] font-medium ${d.isToday ? "text-white/85" : "text-stone"}`}>
+            <span className={`text-[10px] font-medium ${d.isToday ? "text-on-accent/85" : "text-text-muted"}`}>
               {d.letter}
             </span>
             <span className="text-base font-semibold short:text-sm">{d.day}</span>

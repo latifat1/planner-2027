@@ -5,22 +5,44 @@
 @custom-variant short (@media (max-height: 840px));
 
 @theme {
-  /* Colors */
-  --color-cream: #fbf7f1;
-  --color-ink: #1f2a2e;
-  --color-stone: #5b6468;
-  --color-sand: #f3ece2;
-  --color-line: #e6ded2;
-  --color-clay: #c2562f;
-  --color-clay-dark: #9e3f1e;
-  --color-sage: #2f6b5a;
-  --color-ocean: #3a5ba0;
+  /* Semantic colors (theme "Terracotta"). Components use ONLY these tokens,
+     never raw values: bg-surface, text-text-muted, bg-accent text-on-accent… */
+  --color-background: #fbf7f1; /* page */
+  --color-surface: #ffffff; /* cards, fields */
+  --color-surface-muted: #f3ece2; /* secondary surfaces */
+  --color-border: #e6ded2;
+  --color-text: #1f2a2e;
+  --color-text-muted: #5b6468;
+  --color-accent: #c2562f; /* buttons, focus */
+  --color-accent-hover: #9e3f1e;
+  --color-accent-text: #9e3f1e; /* accent used as text, readable on background/surface */
+  --color-on-accent: #ffffff;
+  --color-secondary: #1f2a2e; /* dark buttons, selected pills */
+  --color-on-secondary: #ffffff;
+  --color-inverse: #1f2a2e; /* dark cards and banners */
+  --color-inverse-text: #ffffff;
+  --color-scrim: #1f2a2e; /* overlays behind sheets and drawers (with opacity) */
+  --color-success: #2f6b5a;
+  --color-info: #3a5ba0;
 
-  /* Muted tones for the vision board mosaic */
-  --color-umber: #6b5a4c;
-  --color-taupe: #7a6a60;
-  --color-moss: #4a6355;
-  --color-slate: #3a4448;
+  /* Tiles and goal areas: tile-x = background (white text on it),
+     tile-x-text = same hue readable as text on surface. */
+  --color-tile-clay: #9e3f1e;
+  --color-tile-sage: #2f6b5a;
+  --color-tile-ocean: #3a5ba0;
+  --color-tile-umber: #6b5a4c;
+  --color-tile-taupe: #7a6a60;
+  --color-tile-moss: #4a6355;
+  --color-tile-slate: #3a4448;
+  --color-tile-ink: #1f2a2e;
+  --color-tile-clay-text: #9e3f1e;
+  --color-tile-sage-text: #2f6b5a;
+  --color-tile-ocean-text: #3a5ba0;
+  --color-tile-umber-text: #6b5a4c;
+  --color-tile-taupe-text: #7a6a60;
+  --color-tile-moss-text: #4a6355;
+  --color-tile-slate-text: #3a4448;
+  --color-tile-ink-text: #1f2a2e;
 
   /* Fonts (CSS variables set by next/font in layout.tsx) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -37,7 +59,7 @@
   }
 
   body {
-    @apply bg-cream font-sans text-ink;
+    @apply bg-background font-sans text-text;
   }
 
   h1,
@@ -47,6 +69,6 @@
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-clay;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }

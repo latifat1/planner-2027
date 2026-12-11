@@ -87,8 +87,8 @@ export function GoalForm({ goal, onDone }: GoalFormProps) {
 
       {goal &&
         (confirmDelete ? (
-          <div className="flex flex-col gap-2 rounded-field bg-clay/10 p-4">
-            <p className="text-sm text-clay-dark">
+          <div className="flex flex-col gap-2 rounded-field bg-accent/10 p-4">
+            <p className="text-sm text-accent-text">
               Supprimer cet objectif ? Les éléments qui y sont liés seront conservés.
             </p>
             <div className="flex gap-2">

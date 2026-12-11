@@ -214,7 +214,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit, fit = "page" }: FreeCanva
   return (
     <div className={`flex flex-col gap-2 ${fit === "fill" ? "min-h-0 flex-1" : ""}`}>
       {error && (
-        <p role="alert" className="rounded-field bg-clay/10 px-4 py-2 text-sm text-clay-dark">
+        <p role="alert" className="rounded-field bg-accent/10 px-4 py-2 text-sm text-accent-text">
           {error}
         </p>
       )}
@@ -230,7 +230,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit, fit = "page" }: FreeCanva
         ref={canvasRef}
         data-testid="vision-canvas"
         style={{ aspectRatio: CANVAS_RATIO, ...(maxWidth ? { maxWidth } : {}) }}
-        className="relative isolate w-full overflow-hidden rounded-card bg-sand"
+        className="relative isolate w-full overflow-hidden rounded-card bg-surface-muted"
       >
         {ready &&
           tiles.map((tile, i) => {
@@ -253,7 +253,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit, fit = "page" }: FreeCanva
                   bottomRight: (
                     <span
                       aria-hidden
-                      className="absolute right-0 bottom-0 size-6 rounded-tl-[10px] rounded-br-[14px] bg-cream/95 shadow-sm"
+                      className="absolute right-0 bottom-0 size-6 rounded-tl-[10px] rounded-br-[14px] bg-background/95 shadow-sm"
                     />
                   ),
                 }}
@@ -274,7 +274,7 @@ export function FreeCanvas({ tiles, goalTitle, onEdit, fit = "page" }: FreeCanva
                   data-testid="canvas-item"
                   onKeyDown={(e) => onKeyDown(e, tile)}
                   onBlur={() => flushKeyboard(tile.id)}
-                  className="size-full cursor-grab rounded-[14px] outline-none focus-visible:ring-4 focus-visible:ring-clay active:cursor-grabbing"
+                  className="size-full cursor-grab rounded-[14px] outline-none focus-visible:ring-4 focus-visible:ring-accent active:cursor-grabbing"
                 >
                   <Tile
                     mode="canvas"

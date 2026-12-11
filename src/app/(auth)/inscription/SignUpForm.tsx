@@ -40,7 +40,7 @@ export function SignUpForm() {
         minLength={8}
         required
       />
-      <p className="-mt-2 text-xs text-stone">Au moins 8 caractères.</p>
+      <p className="-mt-2 text-xs text-text-muted">Au moins 8 caractères.</p>
       <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Création…" : "Créer mon compte"}
       </Button>

@@ -29,16 +29,16 @@ export async function RemindersCard() {
           {reminders.map((r, i) => (
             <li
               key={r.id}
-              className={`flex items-center justify-between gap-3 border-b border-white/15 py-3 first:pt-0 short:py-2.5 short:first:pt-0 ${shortHide(i, 2)}`}
+              className={`flex items-center justify-between gap-3 border-b border-inverse-text/15 py-3 first:pt-0 short:py-2.5 short:first:pt-0 ${shortHide(i, 2)}`}
             >
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{r.title}</p>
-                <p className="mt-0.5 text-xs text-white/70">
+                <p className="mt-0.5 text-xs text-inverse-text/70">
                   {r.next_run_at && formatRelativeDateTime(r.next_run_at, timezone)}
                 </p>
               </div>
               {r.is_insistent && (
-                <span className="shrink-0 rounded-full bg-clay px-2.5 py-1 text-[10px] font-semibold">
+                <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold">
                   Insistant
                 </span>
               )}

@@ -72,12 +72,12 @@ async function ActiveRemindersStat() {
 // Cards
 // ---------------------------------------------------------------------------
 
-type CardTone = "clay" | "white" | "sand";
+type CardTone = "accent" | "surface" | "muted";
 
 const tones: Record<CardTone, { card: string; muted: string }> = {
-  clay: { card: "bg-clay text-white border-clay", muted: "text-white/85" },
-  white: { card: "bg-white text-ink border-line", muted: "text-stone" },
-  sand: { card: "bg-sand text-ink border-sand", muted: "text-stone" },
+  accent: { card: "bg-accent text-on-accent border-accent", muted: "text-on-accent/85" },
+  surface: { card: "bg-surface text-text border-border", muted: "text-text-muted" },
+  muted: { card: "bg-surface-muted text-text border-surface-muted", muted: "text-text-muted" },
 };
 
 type NavCardProps = {
@@ -109,10 +109,10 @@ function NavCard({ href, eyebrow, title, tone, stat }: NavCardProps) {
 export function NavCards() {
   return (
     <nav aria-label="Sections du planner" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:gap-5">
-      <NavCard href="/vision" tone="clay" eyebrow="Ma boussole" title="Vision board" stat={<GoalsStat />} />
-      <NavCard href="/calendrier" tone="white" eyebrow="12 mois" title="Calendrier" stat={<MonthStat />} />
-      <NavCard href="/semaine" tone="white" eyebrow="52 semaines" title="Ma semaine" stat={<TodayTasksStat />} />
-      <NavCard href="/rappels" tone="sand" eyebrow="Notifications · e-mail" title="Rappels" stat={<ActiveRemindersStat />} />
+      <NavCard href="/vision" tone="accent" eyebrow="Ma boussole" title="Vision board" stat={<GoalsStat />} />
+      <NavCard href="/calendrier" tone="surface" eyebrow="12 mois" title="Calendrier" stat={<MonthStat />} />
+      <NavCard href="/semaine" tone="surface" eyebrow="52 semaines" title="Ma semaine" stat={<TodayTasksStat />} />
+      <NavCard href="/rappels" tone="muted" eyebrow="Notifications · e-mail" title="Rappels" stat={<ActiveRemindersStat />} />
     </nav>
   );
 }

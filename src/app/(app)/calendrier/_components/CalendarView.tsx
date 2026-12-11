@@ -50,7 +50,7 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
   const targetWeek = clampWeek(weekOf(isSameMonth(month, current) ? todayIso : firstMonday));
 
   const arrow =
-    "flex size-10 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-clay aria-disabled:pointer-events-none aria-disabled:opacity-30";
+    "flex size-10 items-center justify-center rounded-full border border-border bg-surface text-text transition hover:border-accent aria-disabled:pointer-events-none aria-disabled:opacity-30";
 
   return (
     <GoalProgressProvider initial={data.progress}>
@@ -58,10 +58,10 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
       {/* Header */}
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-medium tracking-[0.2em] text-stone uppercase">
+          <p className="text-xs font-medium tracking-[0.2em] text-text-muted uppercase">
             {is2027 ? `Mois ${month.month} / 12` : "Avant-première"}
           </p>
-          <h1 className="mt-1 text-4xl font-semibold text-ink sm:text-5xl">{title}</h1>
+          <h1 className="mt-1 text-4xl font-semibold text-text sm:text-5xl">{title}</h1>
         </div>
         <nav aria-label="Navigation entre les mois" className="flex flex-wrap items-center gap-2">
           <Link
@@ -102,8 +102,8 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
                   href={href(m)}
                   aria-current={active ? "page" : undefined}
                   className={`block rounded-field px-3 py-2 text-center text-xs font-medium transition sm:px-1 ${
-                    active ? "bg-ink text-white" : "bg-sand text-ink hover:bg-line"
-                  } ${isSameMonth(m, current) && !active ? "ring-1 ring-clay ring-inset" : ""}`}
+                    active ? "bg-secondary text-on-secondary" : "bg-surface-muted text-text hover:bg-border"
+                  } ${isSameMonth(m, current) && !active ? "ring-1 ring-accent ring-inset" : ""}`}
                 >
                   {m.year === 2026 ? "Déc. 26" : monthShort(m)}
                 </Link>
@@ -117,7 +117,7 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
       <section aria-label={`Calendrier de ${title}`} className="hidden md:block">
         <div className="grid grid-cols-7 gap-2">
           {WEEKDAYS.map((d) => (
-            <div key={d} className="px-1 pb-1 text-xs font-semibold tracking-[0.15em] text-stone uppercase">
+            <div key={d} className="px-1 pb-1 text-xs font-semibold tracking-[0.15em] text-text-muted uppercase">
               {d}
             </div>
           ))}
@@ -132,8 +132,8 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
               <div
                 key={d.iso}
                 className={`relative flex min-h-[104px] flex-col gap-1 rounded-field border p-2 xl:min-h-[118px] ${
-                  weekend ? "border-line bg-sand" : "border-line bg-white"
-                } ${today ? "border-clay ring-1 ring-clay" : ""}`}
+                  weekend ? "border-border bg-surface-muted" : "border-border bg-surface"
+                } ${today ? "border-accent ring-1 ring-accent" : ""}`}
               >
                 {/* Whole cell opens the day; checkboxes sit above (z-10). */}
                 <button
@@ -144,31 +144,31 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
                 />
                 <span
                   className={`pointer-events-none relative w-fit text-sm font-semibold ${
-                    today ? "rounded-full bg-clay px-2 text-white" : "text-ink"
+                    today ? "rounded-full bg-accent px-2 text-on-accent" : "text-text"
                   }`}
                 >
                   {d.day}
                 </span>
                 <div className="pointer-events-none relative flex min-w-0 flex-col gap-1 [&_label]:pointer-events-auto">
                   {shown.map((c) => <div key={c.key} className="min-w-0">{c.node}</div>)}
-                  {more > 0 && <span className="text-[11px] font-medium text-stone">+{more}</span>}
+                  {more > 0 && <span className="text-[11px] font-medium text-text-muted">+{more}</span>}
                 </div>
               </div>
             );
           })}
         </div>
-        <p className="mt-3 flex items-center gap-2 text-xs text-stone">
-          <span aria-hidden className="h-2.5 w-4 rounded-sm bg-umber" />
+        <p className="mt-3 flex items-center gap-2 text-xs text-text-muted">
+          <span aria-hidden className="h-2.5 w-4 rounded-sm bg-tile-umber" />
           Les images de ton vision board apparaissent sur leurs dates cibles
         </p>
       </section>
 
       {/* Phone: compact month + agenda */}
       <section aria-label={`Calendrier de ${title}`} className="flex flex-col gap-4 md:hidden">
-        <div className="rounded-card border border-line bg-white p-3">
+        <div className="rounded-card border border-border bg-surface p-3">
           <div className="grid grid-cols-7 gap-y-1 text-center">
             {WEEKDAYS.map((d) => (
-              <span key={d} className="pb-1 text-[10px] font-semibold text-stone uppercase">{d.slice(0, 1)}</span>
+              <span key={d} className="pb-1 text-[10px] font-semibold text-text-muted uppercase">{d.slice(0, 1)}</span>
             ))}
             {weeks.flat().map((d, i) => {
               if (!d) return <span key={`blank-${i}`} aria-hidden />;
@@ -180,11 +180,11 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
                   type="button"
                   onClick={() => setOpenDay(d.iso)}
                   aria-label={formatLongDay(d.iso)}
-                  className={`flex flex-col items-center gap-0.5 rounded-field py-1 ${d.weekday >= 6 ? "bg-sand/70" : ""}`}
+                  className={`flex flex-col items-center gap-0.5 rounded-field py-1 ${d.weekday >= 6 ? "bg-surface-muted/70" : ""}`}
                 >
                   <span
                     className={`flex size-7 items-center justify-center rounded-full text-sm ${
-                      today ? "bg-clay font-semibold text-white" : "text-ink"
+                      today ? "bg-accent font-semibold text-on-accent" : "text-text"
                     }`}
                   >
                     {d.day}
@@ -204,9 +204,9 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
               <button
                 type="button"
                 onClick={() => setOpenDay(iso)}
-                className={`w-full rounded-card border bg-white p-4 text-left ${iso === todayIso ? "border-clay" : "border-line"}`}
+                className={`w-full rounded-card border bg-surface p-4 text-left ${iso === todayIso ? "border-accent" : "border-border"}`}
               >
-                <span className="text-xs font-semibold tracking-wide text-clay-dark uppercase">
+                <span className="text-xs font-semibold tracking-wide text-accent-text uppercase">
                   {formatShortDay(iso)} · {formatLongDay(iso).split(" ")[0]}
                 </span>
                 <span className="mt-2 flex flex-col gap-1.5">
@@ -216,7 +216,7 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
             </li>
           ))}
           {Object.keys(data.days).length === 0 && (
-            <li className="rounded-card border border-dashed border-line p-4 text-sm text-stone">
+            <li className="rounded-card border border-dashed border-border p-4 text-sm text-text-muted">
               Rien de prévu ce mois-ci. Touche un jour pour ajouter une tâche ou une date.
             </li>
           )}
