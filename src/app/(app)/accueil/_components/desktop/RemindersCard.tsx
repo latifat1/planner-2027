@@ -50,7 +50,7 @@ export async function RemindersCard() {
           dark
           text="Aucun rappel à venir."
           cta="Créer un rappel"
-          href="/rappels"
+          href="/rappels?nouveau=1"
         />
       )}
     </HomeCard>

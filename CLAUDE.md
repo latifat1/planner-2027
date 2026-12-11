@@ -26,7 +26,11 @@ escalade : notification → WhatsApp/SMS → appel).
   - Client navigateur : `src/lib/supabase/client.ts`
   - Client serveur : `src/lib/supabase/server.ts` (un client par requête)
   - Rafraîchissement de session + protection des routes : `src/lib/supabase/proxy.ts`
-  - Migrations SQL : `supabase/migrations/`
+  - Migrations SQL : `supabase/migrations/`, appliquées avec la CLI (`npm run db:check`
+    pour voir ce qui partira, puis `npm run db:push`). Projet lié une fois avec
+    `npx supabase link --project-ref <ref>` (celui de `NEXT_PUBLIC_SUPABASE_URL`).
+  - Un module qui importe `@/lib/supabase/server` (ou `profile`, `vision`…) ne doit
+    jamais être importé par un composant client, sauf en `import type`.
   - Types : `src/types/database.ts` (à régénérer avec `supabase gen types typescript`)
 - Hébergement : **Vercel**
 - Variables d'env : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -48,10 +52,33 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
 - `profiles` (1–1 avec `auth.users`, créé par trigger à l'inscription ; contient
   `timezone`, défaut `Africa/Abidjan`)
 - `goals`, `vision_items`, `tasks`, `reminders`
-- `reminders.schedule` (jsonb) : `{ "type": "once"|"daily"|"weekly", "at"?, "time"?, "days"? }`
-  — **sans fuseau** : on utilise `profiles.timezone`.
+- **Progression des objectifs automatique** : tâches liées cochées / tâches liées
+  (`tasks.goal_id`), calculée par la vue `goal_progress` (`security_invoker`, RLS respectée),
+  lue via `getGoalProgress()` (`src/lib/goal-progress.ts`, serveur). `goals.progress` est
+  obsolète : ne plus l'écrire ni l'afficher. Côté client, `<GoalProgressProvider>` +
+  `GoalProgressBar` / `GoalPercent` (`src/components/goals/GoalProgress.tsx`) ; cocher une
+  tâche liée appelle `bump()` **hors** de `startTransition` (sinon l'affichage attend la fin
+  de l'action), le serveur confirme au `refresh()`.
+- `reminders.schedule` (jsonb) : `once` (`at`), `daily` (`time`), `weekly` (`time`, `days` ISO 1–7),
+  `monthly` (`time`, `day` 1–28 ou `"last"`) — **sans fuseau** : on utilise `profiles.timezone`.
+  Calculs et libellés dans `src/lib/reminder-schedule.ts` (module pur, testé : `npm test`).
+  `next_run_at` est recalculé côté serveur (`nextRunAt()`) à chaque création / modification /
+  réactivation, null si inactif. `reminders.color` = couleurs des tuiles.
+- Réglages du rappel insistant dans `profiles` : `insistent_enabled`, `sms_delay_min` (5/10/15),
+  `call_delay_min` (15/30/60), `quiet_start`/`quiet_end`, `max_calls_per_day` (0–5), `phone`
+  (format international, non vérifié).
 - `reminder_deliveries` : lecture seule côté client ; les écritures (envoi, escalade,
   `opened_at`) se font côté serveur avec la clé service role.
+- Calendrier : `events` (dates importantes : titre, date, heure optionnelle, couleur,
+  note), `month_goals` (5 max par mois, limite garantie par un trigger), `month_reviews`
+  (un bilan par mois, `unique (user_id, month)`). `month` = 1er jour du mois.
+- Semaine : `week_priorities` (Top 3, `week_start` = lundi, `position` 1–3), `habits`
+  (6 actives max, trigger), `habit_logs` (un par habitude et par jour). Semaines ISO dans
+  l'URL (`/semaine?semaine=2027-W01`), calculs dans `src/lib/week.ts`.
+- Tâches : `tasks.due_date` null = « À planifier ». Mutations partagées dans
+  `src/app/(app)/task-actions.ts` (accueil, calendrier, semaine).
+- `vision_items` : positions en **pourcentages** d'une toile 16:9 (`pos_x`, `pos_y`,
+  `width`, `height`, min 10 % × 12 %), `z_index` pour l'empilement.
 - Storage : buckets privés `avatars` et `vision`, fichiers rangés sous `{user_id}/…`,
   affichage via URLs signées.
 

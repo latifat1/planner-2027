@@ -2,6 +2,8 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { getViewer } from "@/lib/profile";
+import { getGoalProgress, percentOf } from "@/lib/goal-progress";
+import { getActiveReminderCount } from "@/lib/reminders";
 import { currentMonthName, plural, toIsoDate, zonedToday } from "@/lib/dates";
 
 // ---------------------------------------------------------------------------
@@ -11,10 +13,16 @@ import { currentMonthName, plural, toIsoDate, zonedToday } from "@/lib/dates";
 async function GoalsStat() {
   await connection();
   const { supabase, userId } = await getViewer();
-  const { data } = await supabase.from("goals").select("progress").eq("user_id", userId);
+  const [{ data }, progress] = await Promise.all([
+    supabase.from("goals").select("id").eq("user_id", userId),
+    getGoalProgress(),
+  ]);
   const goals = data ?? [];
   if (goals.length === 0) return <>{plural(0, "objectif", "objectifs")}</>;
-  const avg = Math.round(goals.reduce((sum, g) => sum + g.progress, 0) / goals.length);
+  // Automatic progress (linked tasks), averaged over the goals.
+  const avg = Math.round(
+    goals.reduce((sum, g) => sum + percentOf(progress[g.id] ?? { total: 0, done: 0 }), 0) / goals.length,
+  );
   return (
     <>
       {plural(goals.length, "objectif", "objectifs")} · {avg} %{" "}
@@ -25,11 +33,21 @@ async function GoalsStat() {
 
 async function MonthStat() {
   await connection();
-  const { timezone } = await getViewer();
-  const { year } = zonedToday(timezone);
-  if (year < 2027) return <>Commence en janvier</>;
-  if (year > 2027) return <>Ton année en revue</>;
-  return <>{currentMonthName(timezone)} en cours</>;
+  const { supabase, userId, timezone } = await getViewer();
+  const today = zonedToday(timezone);
+  const from = toIsoDate({ ...today, day: 1 });
+  const lastDay = new Date(Date.UTC(today.year, today.month, 0)).getUTCDate();
+  const to = toIsoDate({ ...today, day: lastDay });
+  const { count, error } = await supabase
+    .from("events")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("date", from)
+    .lte("date", to);
+  const month = currentMonthName(timezone);
+  // Before the calendar migration (no events table): keep a neutral label.
+  if (error) return <>{month} en cours</>;
+  return <>{month} · {plural(count ?? 0, "date importante", "dates importantes")}</>;
 }
 
 async function TodayTasksStat() {
@@ -46,13 +64,7 @@ async function TodayTasksStat() {
 
 async function ActiveRemindersStat() {
   await connection();
-  const { supabase, userId } = await getViewer();
-  const { count } = await supabase
-    .from("reminders")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId)
-    .eq("is_active", true);
-  const n = count ?? 0;
+  const n = await getActiveReminderCount();
   return <>{plural(n, "rappel actif", "rappels actifs")}</>;
 }
 

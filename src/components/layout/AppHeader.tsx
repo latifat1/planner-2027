@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BellIcon } from "@/components/icons";
+import { RemindersBell } from "./RemindersBell";
 import { UserMenu } from "./UserMenu";
 import { getViewer } from "@/lib/profile";
 
@@ -18,13 +18,7 @@ export function AppHeader() {
       </Link>
 
       <div className="flex items-center gap-3">
-        <Link
-          href="/rappels"
-          aria-label="Rappels"
-          className="flex size-11 items-center justify-center rounded-full border border-ink/70 text-ink transition hover:border-clay hover:text-clay-dark"
-        >
-          <BellIcon />
-        </Link>
+        <RemindersBell />
         <Suspense fallback={<div className="size-11 animate-pulse rounded-full bg-line" />}>
           <UserMenuLoader />
         </Suspense>
