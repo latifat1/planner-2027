@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local test credentials (screenshots / e2e)
 e2e.local.json
+
+# Supabase CLI local cache
+supabase/.temp/

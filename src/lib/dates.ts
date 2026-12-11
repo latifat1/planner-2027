@@ -156,6 +156,37 @@ export function formatRelativeDateTime(iso: string, timeZone: string, now = new 
   return `${day} · ${time}`;
 }
 
+/** Offset (ms) of `timeZone` from UTC at instant `t`: local wall time − UTC. */
+function zoneOffset(timeZone: string, t: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(t));
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
+  return asUtc - Math.floor(t / 1000) * 1000;
+}
+
+/**
+ * Local date + time in `timeZone` → UTC ISO string.
+ * "2027-03-28", "09:30", "Europe/Paris" → "2027-03-28T07:30:00.000Z".
+ * Handles DST changes by re-evaluating the offset at the result.
+ */
+export function zonedTimeToUtc(dateIso: string, time: string, timeZone: string): string {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const [hh, mm] = time.split(":").map(Number);
+  const wall = Date.UTC(y, m - 1, d, hh, mm);
+  let t = wall - zoneOffset(timeZone, wall);
+  t = wall - zoneOffset(timeZone, t); // second pass: offset at the actual instant
+  return new Date(t).toISOString();
+}
+
 /** French plural: 0 and 1 are singular. */
 export function plural(count: number, singular: string, pluralForm: string): string {
   return `${count} ${count <= 1 ? singular : pluralForm}`;

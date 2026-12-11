@@ -14,11 +14,15 @@ export type VisionItemType = "image" | "video" | "link" | "note";
 export type TaskCategory = "work" | "personal";
 export type ReminderChannel = "push" | "email" | "whatsapp" | "sms" | "call";
 
-/** Interpreted in the user's profiles.timezone. Days use ISO numbering (1 = Monday). */
+/**
+ * Interpreted in the user's profiles.timezone (no offset stored).
+ * Days use ISO numbering (1 = Monday). Monthly day: 1–28 or "last".
+ */
 export type ReminderSchedule =
   | { type: "once"; at: string }
   | { type: "daily"; time: string }
-  | { type: "weekly"; time: string; days: number[] };
+  | { type: "weekly"; time: string; days: number[] }
+  | { type: "monthly"; time: string; day: number | "last" };
 
 type Timestamps = { created_at: string; updated_at: string };
 
@@ -35,8 +39,19 @@ export type Profile = {
   photo_url: string | null;
   word_of_year: string | null;
   intention: string | null;
+  /** International format (+225…), not verified yet. */
   phone: string | null;
   timezone: string;
+  // Insistent reminder settings (migration 20261208000000_reminders).
+  insistent_enabled: boolean;
+  /** "HH:MM:SS" (Postgres time). No call between quiet_start and quiet_end. */
+  quiet_start: string;
+  quiet_end: string;
+  /** Step 2 (WhatsApp/SMS) delay: 5, 10 or 15 min. */
+  sms_delay_min: number;
+  /** Step 3 (call) delay: 15, 30 or 60 min. */
+  call_delay_min: number;
+  max_calls_per_day: number;
 } & Timestamps;
 
 export type Goal = {
@@ -44,6 +59,7 @@ export type Goal = {
   user_id: string;
   area: string;
   title: string;
+  /** @deprecated No longer written: use the goal_progress view. */
   progress: number;
   target_date: string | null;
 } & Timestamps;
@@ -82,6 +98,7 @@ export type Reminder = {
   title: string;
   schedule: ReminderSchedule;
   channels: ReminderChannel[];
+  color: TileColor;
   is_insistent: boolean;
   is_active: boolean;
   next_run_at: string | null;
@@ -100,6 +117,72 @@ export type ReminderDelivery = {
   created_at: string;
 };
 
+/** Important date (birthday, appointment, deadline). time: "HH:MM:SS" or null. */
+export type CalendarEvent = {
+  id: string;
+  user_id: string;
+  title: string;
+  date: string;
+  time: string | null;
+  color: TileColor;
+  note: string | null;
+} & Timestamps;
+
+/** One of up to 5 goals of a month. month: first day, "YYYY-MM-01". */
+export type MonthGoal = {
+  id: string;
+  user_id: string;
+  month: string;
+  title: string;
+  is_done: boolean;
+  position: number;
+} & Timestamps;
+
+/** End-of-month review, one per month. */
+export type MonthReview = {
+  id: string;
+  user_id: string;
+  month: string;
+  best_win: string | null;
+  adjustment: string | null;
+} & Timestamps;
+
+/** One of the 3 weekly priorities. week_start: Monday "YYYY-MM-DD". */
+export type WeekPriority = {
+  id: string;
+  user_id: string;
+  week_start: string;
+  position: 1 | 2 | 3;
+  title: string;
+  is_done: boolean;
+} & Timestamps;
+
+export type Habit = {
+  id: string;
+  user_id: string;
+  title: string;
+  color: TileColor;
+  position: number;
+  is_active: boolean;
+} & Timestamps;
+
+export type HabitLog = {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  date: string;
+  created_at: string;
+};
+
+/** View goal_progress (security_invoker): done / total linked tasks. */
+export type GoalProgressRow = {
+  goal_id: string;
+  user_id: string;
+  total: number;
+  done: number;
+  percent: number;
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -108,12 +191,20 @@ export type Database = {
       vision_items: Table<VisionItem, "type">;
       tasks: Table<Task, "title">;
       reminders: Table<Reminder, "title" | "schedule">;
+      events: Table<CalendarEvent, "title" | "date">;
+      month_goals: Table<MonthGoal, "month" | "title">;
+      month_reviews: Table<MonthReview, "month">;
+      week_priorities: Table<WeekPriority, "week_start" | "position">;
+      habits: Table<Habit, "title">;
+      habit_logs: Table<HabitLog, "habit_id" | "date">;
       reminder_deliveries: Table<
         ReminderDelivery,
         "reminder_id" | "user_id" | "channel"
       >;
     };
-    Views: { [_ in never]: never };
+    Views: {
+      goal_progress: { Row: GoalProgressRow; Relationships: [] };
+    };
     Functions: { [_ in never]: never };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

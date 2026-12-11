@@ -1,13 +1,47 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/ComingSoon";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { getViewer } from "@/lib/profile";
+import { toIsoDate, zonedToday } from "@/lib/dates";
+import { clampMonth, parseMonthParam } from "@/lib/calendar";
+import { getMonthData } from "@/lib/calendar-data";
+import { CalendarView } from "./_components/CalendarView";
 
 export const metadata: Metadata = { title: "Calendrier" };
 
-export default function Page() {
+async function CalendarLoader({ searchParams }: { searchParams: PageProps<"/calendrier">["searchParams"] }) {
+  await connection(); // Date + Supabase + searchParams (CLAUDE.md rule)
+  const [{ timezone }, params] = await Promise.all([getViewer(), searchParams]);
+
+  const today = zonedToday(timezone);
+  const current = clampMonth({ year: today.year, month: today.month });
+  // ?mois=2027-01, clamped to Dec 2026 → Dec 2027; invalid/missing → current month.
+  const requested = parseMonthParam(Array.isArray(params.mois) ? params.mois[0] : params.mois);
+  const month = requested ? clampMonth(requested) : current;
+
+  const data = await getMonthData(month);
+  return <CalendarView month={month} current={current} todayIso={toIsoDate(today)} data={data} />;
+}
+
+function CalendarSkeleton() {
   return (
-    <ComingSoon
-      title="Calendrier"
-      description="Les 12 mois de 2027 en un coup d'œil, pour placer tes temps forts et tes échéances."
-    />
+    <div aria-hidden className="flex flex-col gap-5">
+      <div className="h-16 w-64 animate-pulse rounded-field bg-line" />
+      <div className="h-9 animate-pulse rounded-field bg-sand" />
+      <div className="hidden grid-cols-7 gap-2 md:grid">
+        {Array.from({ length: 35 }, (_, i) => (
+          <div key={i} className="h-[104px] animate-pulse rounded-field bg-sand" />
+        ))}
+      </div>
+      <div className="h-72 animate-pulse rounded-card bg-sand md:hidden" />
+    </div>
+  );
+}
+
+export default function CalendarPage({ searchParams }: PageProps<"/calendrier">) {
+  return (
+    <Suspense fallback={<CalendarSkeleton />}>
+      <CalendarLoader searchParams={searchParams} />
+    </Suspense>
   );
 }
