@@ -6,6 +6,7 @@ import { LogOutIcon, UserIcon } from "@/components/icons";
 import { SidebarLinks } from "./NavLinks";
 import { DrawerCloseButton, DrawerOpenButton } from "./SidebarToggle";
 import { Drawer } from "./Drawer";
+import { ThemePicker } from "./ThemePicker";
 
 async function Avatar() {
   // getViewer() starts with `await connection()` (CLAUDE.md rule); cached per request.
@@ -55,6 +56,7 @@ export function Sidebar() {
         </nav>
 
         <div className="flex w-full flex-col items-center gap-2 border-t border-border pt-4">
+          <ThemePicker placement="rail" />
           <Link href="/accueil#profil" title="Mon profil" aria-label="Mon profil" className="rounded-full p-1 transition-colors hover:bg-surface-muted">
             <Suspense fallback={avatarFallback}>
               <Avatar />

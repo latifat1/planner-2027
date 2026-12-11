@@ -52,6 +52,10 @@ export type Profile = {
   /** Step 3 (call) delay: 15, 30 or 60 min. */
   call_delay_min: number;
   max_calls_per_day: number;
+  // Interface theme (migration 20261209000000_themes), ids from src/lib/themes.ts.
+  theme: string;
+  theme_dark: string;
+  follow_system: boolean;
 } & Timestamps;
 
 export type Goal = {

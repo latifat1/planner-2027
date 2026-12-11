@@ -53,7 +53,7 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
 (`user_id = auth.uid()`).
 
 - `profiles` (1–1 avec `auth.users`, créé par trigger à l'inscription ; contient
-  `timezone`, défaut `Africa/Abidjan`)
+  `timezone`, défaut `Africa/Abidjan`, et les préférences de thème `theme`, `theme_dark`, `follow_system`)
 - `goals`, `vision_items`, `tasks`, `reminders`
 - **Progression des objectifs automatique** : tâches liées cochées / tâches liées
   (`tasks.goal_id`), calculée par la vue `goal_progress` (`security_invoker`, RLS respectée),
@@ -109,6 +109,21 @@ cream/ink/clay…) : seul le blanc littéral reste permis pour du texte posé su
 Exemples : `bg-surface text-text`, `text-text-muted`, `bg-accent text-on-accent`,
 `bg-secondary text-on-secondary`, `border-border`, `TILE_BG` / `AREA_STYLES` (`src/lib/goals.ts`).
 Après un changement de `@theme`, **redémarrer `next dev`** (le CSS n'est pas toujours recompilé).
+
+**Thèmes (12)** : source unique `src/lib/themes.ts` (valeurs de chaque token par thème, clairs et
+sombres, 3 marqués Premium mais ouverts à toutes). **Ajouter un thème = ajouter une entrée dans
+`THEMES`**, aucun composant à modifier. Le `@theme` de `globals.css` doit rester égal à Terracotta
+(vérifié par `src/lib/themes.test.ts`, qui contrôle aussi le contraste AA 4,5:1 de chaque thème).
+
+- `src/app/layout.tsx` injecte `themeCss()` (règles `[data-theme="…"]`) et `themeScript()` dans
+  `<head>` : le script lit le cookie `planner-theme` (`theme|themeDark|0/1`) et pose `data-theme` sur
+  `<html>` avant le premier rendu (pas de flash, pas de lecture de cookie côté serveur).
+- « Suivre mon appareil » : thème du jour, ou `themeDark` quand l'appareil est en mode sombre.
+- Préférences enregistrées dans le cookie (écrit côté client) et dans `profiles.theme`,
+  `theme_dark`, `follow_system` (`saveThemePrefs`, `src/app/theme-actions.ts`). À la connexion, le
+  cookie est recréé depuis le profil ; `ThemeSync` resynchronise un appareil resté sur un ancien cookie.
+- Sélecteur : `ThemePicker` (`src/components/layout/`), icône palette dans la barre de gauche
+  (popover) et dans l'en-tête mobile (feuille du bas). Maquette : `docs/maquette/palette.png`.
 
 - Polices : `font-display` = Fraunces (titres), `font-sans` = Inter (texte), via `next/font/google`
 - Arrondis : `rounded-card` (20px), `rounded-field` (14px) ; boutons `rounded-full` (pilule)

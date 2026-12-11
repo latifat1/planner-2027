@@ -38,7 +38,7 @@ export async function RemindersCard() {
                 </p>
               </div>
               {r.is_insistent && (
-                <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold">
+                <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-on-accent">
                   Insistant
                 </span>
               )}

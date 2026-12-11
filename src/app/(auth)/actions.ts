@@ -1,9 +1,10 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { THEME_COOKIE, parsePrefs, serializePrefs } from "@/lib/themes";
 
 export type AuthFormState = {
   error?: string;
@@ -78,6 +79,21 @@ function translateAuthError(error: AuthError): string {
   return "Une erreur est survenue. Réessaie dans un instant.";
 }
 
+/**
+ * New device: the theme saved in the profile becomes the cookie read by the
+ * <head> script, so the first page after sign-in already has it (no flash).
+ */
+async function restoreThemeCookie(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
+  if (!profile || !("theme" in profile)) return; // before the themes migration
+  const prefs = parsePrefs(serializePrefs({
+    theme: profile.theme,
+    themeDark: profile.theme_dark,
+    followSystem: profile.follow_system,
+  }));
+  (await cookies()).set(THEME_COOKIE, serializePrefs(prefs), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+}
+
 export async function signIn(
   _prev: AuthFormState,
   formData: FormData,
@@ -90,13 +106,14 @@ export async function signIn(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     logAuthError("signIn", error);
     return { error: translateAuthError(error), values: { email } };
   }
 
+  await restoreThemeCookie(supabase, data.user.id);
   redirect(safeNext(formData.get("next")));
 }
 

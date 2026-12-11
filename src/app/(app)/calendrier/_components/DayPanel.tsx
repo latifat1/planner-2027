@@ -240,7 +240,7 @@ function EventForm({ iso, event, onDone }: { iso: string; event?: CalendarEvent;
               <span className="sr-only">{TILE_COLOR_LABELS[c]}</span>
               <span
                 aria-hidden
-                className={`block size-8 rounded-full ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${TILE_BG[c]}`}
+                className={`block size-8 rounded-full border border-border ring-offset-2 ring-offset-background peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${TILE_BG[c]}`}
               />
             </label>
           ))}

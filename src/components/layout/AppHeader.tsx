@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { RemindersBell } from "./RemindersBell";
+import { ThemePicker } from "./ThemePicker";
 import { UserMenu } from "./UserMenu";
 import { getViewer } from "@/lib/profile";
 
@@ -18,6 +19,7 @@ export function AppHeader() {
       </Link>
 
       <div className="flex items-center gap-3">
+        <ThemePicker placement="header" />
         <RemindersBell />
         <Suspense fallback={<div className="size-11 animate-pulse rounded-full bg-border" />}>
           <UserMenuLoader />

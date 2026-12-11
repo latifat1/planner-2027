@@ -1,4 +1,7 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { getViewer } from "@/lib/profile";
+import { parsePrefs, serializePrefs } from "@/lib/themes";
+import { ThemeSync } from "@/components/layout/ThemeSync";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -12,6 +15,16 @@ import { ShellFrame } from "@/components/layout/ShellFrame";
  *   (Ctrl + B), always closed on load. Content: max 1280px, no max for pages
  *   that render an element with `data-wide` (e.g. /vision).
  */
+async function ThemeSyncLoader() {
+  // getViewer() starts with `await connection()` (CLAUDE.md rule); cached per request.
+  const { profile } = await getViewer();
+  const saved =
+    profile && "theme" in profile
+      ? parsePrefs(serializePrefs({ theme: profile.theme, themeDark: profile.theme_dark, followSystem: profile.follow_system }))
+      : null; // before the themes migration: the cookie alone is used
+  return <ThemeSync prefs={saved} />;
+}
+
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <ShellFrame>
@@ -23,6 +36,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </div>
       </div>
       <BottomNav />
+      <Suspense fallback={null}>
+        <ThemeSyncLoader />
+      </Suspense>
     </ShellFrame>
   );
 }
