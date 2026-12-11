@@ -29,6 +29,9 @@ escalade : notification → WhatsApp/SMS → appel).
   - Migrations SQL : `supabase/migrations/`, appliquées avec la CLI (`npm run db:check`
     pour voir ce qui partira, puis `npm run db:push`). Projet lié une fois avec
     `npx supabase link --project-ref <ref>` (celui de `NEXT_PUBLIC_SUPABASE_URL`).
+    **La CLI (v3) vise la base locale (Docker) par défaut** : toute commande sur la base
+    du projet prend `--remote` (`migration list --remote`, `db push --remote`), comme
+    les scripts `db:*`. Config CLI : `supabase/config.jsonc`.
   - Un module qui importe `@/lib/supabase/server` (ou `profile`, `vision`…) ne doit
     jamais être importé par un composant client, sauf en `import type`.
   - Types : `src/types/database.ts` (à régénérer avec `supabase gen types typescript`)
