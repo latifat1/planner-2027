@@ -89,7 +89,7 @@ describe("menu rapide des étiquettes", () => {
   it("clic droit sur un jour (ordinateur)", async () => {
     const { ctx, page, errors } = await open(VIEWPORTS[0], "/calendrier?mois=2026-12");
     try {
-      await page.getByRole("button", { name: /^Ouvrir le mercredi 16 décembre/ }).click({ button: "right" });
+      await page.getByRole("button", { name: /^Ouvrir le mercredi 16 décembre/ }).click({ button: "right", position: { x: 6, y: 6 } }); // corner: the day's tasks are clickable labels
       await page.getByRole("menu").waitFor({ state: "visible", timeout: 5_000 });
       assert.ok((await page.getByRole("menuitemradio").count()) >= 2);
       await page.keyboard.press("Escape");

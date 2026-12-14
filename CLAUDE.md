@@ -35,8 +35,8 @@ escalade : notification → WhatsApp/SMS → appel).
   - Un module qui importe `@/lib/supabase/server` (ou `profile`, `vision`…) ne doit
     jamais être importé par un composant client, sauf en `import type`.
   - Types : `src/types/database.ts` (à régénérer avec `supabase gen types typescript`)
-- Hébergement : **Vercel**
-- Variables d'env : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- Hébergement : **Vercel** (voir « Déploiement »)
+- Variables d'env : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`
   (`.env.local`, modèle dans `.env.example`). La clé `service_role` ne doit jamais
   être exposée au client (pas de préfixe `NEXT_PUBLIC_`).
 
@@ -126,6 +126,30 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
 - Bouton « M'envoyer un rappel test » sur `/rappels`, en développement uniquement
   (`sendTestReminder`, 5 par heure max).
 - Ne jamais afficher ni journaliser les clés Brevo.
+
+## Déploiement (Vercel)
+
+- Chaque push sur `main` est déployé par Vercel (projet importé depuis GitHub, réglages
+  Next.js par défaut). `npm run build` doit passer avant de pousser.
+- Variables Vercel (Production) : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+  `APP_URL` (= URL de production). **Les clés Brevo ne vont pas dans Vercel** : seule l'Edge
+  Function les lit (secrets Supabase). La clé `service_role` non plus.
+- Secret `APP_URL` de l'Edge Function = URL de production
+  (`npx supabase secrets set --remote=<ref> APP_URL="https://…"`). Le bouton de test local
+  continue d'envoyer des liens localhost (adresses locales acceptées par `isAllowedAppUrl`).
+- Supabase Auth → URL Configuration : Site URL = URL de production ; Redirect URLs =
+  `<prod>/auth/confirmation`, `http://localhost:3000/auth/confirmation`,
+  `http://10.10.10.16:3000/auth/confirmation`.
+- `allowedDevOrigins` n'existe qu'en `next dev` (`next.config.ts`, `PHASE_DEVELOPMENT_SERVER`).
+- e2e contre le site déployé : `E2E_BASE_URL=https://… npm run test:e2e` (le bouton de test
+  doit y être absent ; `E2E_PRODUCTION=1` pour un `next start` local).
+
+### Avant ouverture au public (à faire)
+
+- [ ] Réactiver la confirmation par e-mail dans Supabase Auth (Authentication → Sign In /
+  Providers → Email → « Confirm email »).
+- [ ] Brancher Brevo en SMTP pour les e-mails d'authentification (Authentication → Emails →
+  SMTP Settings) : l'envoi intégré de Supabase est limité à quelques e-mails par heure.
 
 ## Identité visuelle
 
