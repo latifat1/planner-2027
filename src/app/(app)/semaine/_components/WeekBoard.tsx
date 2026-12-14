@@ -22,6 +22,8 @@ import type { TaskCategory } from "@/types/database";
 import { DraggableTaskCard, TaskCardBody } from "./TaskCard";
 import { TaskSheet } from "./TaskSheet";
 import { SideCards } from "./SideCards";
+import { LABEL_SOLID, LABEL_TINT } from "@/lib/day-labels";
+import { LabelTag } from "@/components/day-labels/DayLabels";
 import { AREA_STYLES, normalizeArea } from "@/lib/goals";
 
 const CATEGORIES: { key: TaskCategory; label: string; color: string }[] = [
@@ -94,6 +96,11 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
     days.some((d) => d.iso === todayIso) ? todayIso : days[0].iso,
   );
   const [, startTransition] = useTransition();
+
+  const labelOf = (iso: string) => {
+    const id = data.dayLabels.marks[iso];
+    return id ? data.dayLabels.labels.find((l) => l.id === id) : undefined;
+  };
 
   // Linked goal → title + dot color of its area.
   const goalOf = (id: string | null) => {
@@ -216,18 +223,27 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
           {days.map((d) => {
             const today = d.iso === todayIso;
             const weekend = d.weekday >= 6;
+            const label = labelOf(d.iso);
             return (
               <div
                 key={d.iso}
                 className={`grid grid-cols-[52px_minmax(0,1fr)_minmax(0,1fr)] items-start gap-x-4 rounded-card border px-4 py-3 lg:grid-cols-[88px_minmax(0,1fr)_minmax(0,1fr)] lg:gap-x-5 ${
-                  weekend ? "border-border bg-surface-muted" : "border-border bg-surface"
+                  weekend && !label ? "border-border bg-surface-muted" : "border-border bg-surface"
                 } ${today ? "border-accent ring-1 ring-accent" : ""}`}
               >
-                <div className="flex flex-col items-center pt-0.5 lg:flex-row lg:items-baseline lg:gap-2">
-                  <span className={`text-[11px] font-semibold tracking-[0.15em] uppercase ${today ? "text-accent-text" : "text-text-muted"}`}>
-                    {d.short}
-                  </span>
-                  <span className={`font-display text-2xl leading-none font-semibold ${today ? "text-accent" : "text-text"}`}>{d.day}</span>
+                <div
+                  className={`relative flex flex-col items-center gap-1 lg:items-start ${
+                    label ? `-mx-1.5 overflow-hidden rounded-field px-1.5 pt-2.5 pb-1.5 ${LABEL_TINT[label.color]}` : "pt-0.5"
+                  }`}
+                >
+                  {label && <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${LABEL_SOLID[label.color]}`} />}
+                  <div className="flex flex-col items-center lg:flex-row lg:items-baseline lg:gap-2">
+                    <span className={`text-[11px] font-semibold tracking-[0.15em] uppercase ${today ? "text-accent-text" : "text-text-muted"}`}>
+                      {d.short}
+                    </span>
+                    <span className={`font-display text-2xl leading-none font-semibold ${today ? "text-accent" : "text-text"}`}>{d.day}</span>
+                  </div>
+                  {label && <LabelTag label={label} className="max-w-full text-[10px] lg:text-[11px]" />}
                 </div>
                 {CATEGORIES.map((c) => (
                   <Zone
@@ -256,17 +272,20 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
               const selected = d.iso === selectedDay;
               const today = d.iso === todayIso;
               const count = tasksIn(d.iso).length;
+              const label = labelOf(d.iso);
               return (
                 <button
                   key={d.iso}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-label={label ? `${d.short} ${d.day}, étiquette ${label.name}` : undefined}
                   onClick={() => setSelectedDay(d.iso)}
-                  className={`flex flex-col items-center rounded-field py-2 ${
+                  className={`relative flex flex-col items-center overflow-hidden rounded-field py-2 ${
                     selected ? "bg-secondary text-on-secondary" : today ? "bg-accent/10 text-accent-text" : d.weekday >= 6 ? "bg-surface-muted text-text" : "bg-surface text-text"
                   }`}
                 >
+                  {label && <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${LABEL_SOLID[label.color]}`} />}
                   <span className="text-[10px] font-semibold uppercase opacity-80">{d.short.slice(0, 1)}</span>
                   <span className="text-base font-semibold">{d.day}</span>
                   <span className={`mt-0.5 size-1.5 rounded-full ${count ? (selected ? "bg-on-secondary" : "bg-accent") : "bg-transparent"}`} />
@@ -274,6 +293,15 @@ export function WeekBoard({ days, todayIso, weekStart, data }: WeekBoardProps) {
               );
             })}
           </div>
+          {(() => {
+            const label = labelOf(selectedDay);
+            return label ? (
+              <p className={`relative flex items-center gap-2 overflow-hidden rounded-field px-4 pt-3 pb-2 text-xs text-text-muted ${LABEL_TINT[label.color]}`}>
+                <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${LABEL_SOLID[label.color]}`} />
+                Étiquette du jour : <LabelTag label={label} className="text-xs" />
+              </p>
+            ) : null;
+          })()}
           {CATEGORIES.map((c) => (
             <div key={c.key} className="rounded-card border border-border bg-surface p-4">
               <h3 className={`font-sans text-xs font-semibold tracking-normal ${c.color}`}>{c.label}</h3>

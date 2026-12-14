@@ -18,6 +18,9 @@ import {
   type MonthKey,
 } from "@/lib/calendar";
 import type { MonthData } from "@/lib/calendar-data";
+import type { DayLabelsData } from "@/lib/day-labels-data";
+import { LABEL_SOLID, LABEL_TINT } from "@/lib/day-labels";
+import { DayLabelsProvider, LabelLegend, LabelTag, useDayLabels, useDayMenuTrigger } from "@/components/day-labels/DayLabels";
 import { clampWeek, weekOf, weekParam } from "@/lib/week";
 import { buttonClasses } from "@/components/ui/Button";
 import { GoalProgressProvider } from "@/components/goals/GoalProgress";
@@ -36,9 +39,19 @@ type CalendarViewProps = {
   current: MonthKey;
   todayIso: string;
   data: MonthData;
+  labels: DayLabelsData;
 };
 
-export function CalendarView({ month, current, todayIso, data }: CalendarViewProps) {
+export function CalendarView({ labels, ...props }: CalendarViewProps) {
+  return (
+    <DayLabelsProvider data={labels}>
+      <CalendarBody {...props} />
+    </DayLabelsProvider>
+  );
+}
+
+function CalendarBody({ month, current, todayIso, data }: Omit<CalendarViewProps, "labels">) {
+  const { labelOf, dimmed, marks } = useDayLabels();
   const [openDay, setOpenDay] = useState<string | null>(null);
   const weeks = monthWeeks(month);
   const is2027 = month.year === 2027;
@@ -48,6 +61,11 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
   // "Semaine N": this week in the current month, else the first Monday's week.
   const firstMonday = weeks.flat().find((d) => d?.weekday === 1)!.iso;
   const targetWeek = clampWeek(weekOf(isSameMonth(month, current) ? todayIso : firstMonday));
+
+  // Agenda: days with content or a label.
+  const agendaDays = [...new Set([...Object.keys(data.days), ...Object.keys(marks)])]
+    .filter((iso) => iso.startsWith(monthParam(month)))
+    .sort();
 
   const arrow =
     "flex size-10 items-center justify-center rounded-full border border-border bg-surface text-text transition hover:border-accent aria-disabled:pointer-events-none aria-disabled:opacity-30";
@@ -114,6 +132,8 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
       </nav>
 
       {/* Desktop/tablet: month grid */}
+      <LabelLegend />
+
       <section aria-label={`Calendrier de ${title}`} className="hidden md:block">
         <div className="grid grid-cols-7 gap-2">
           {WEEKDAYS.map((d) => (
@@ -128,26 +148,36 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
             const chips = dayChips(data.days[d.iso]);
             const shown = chips.slice(0, MAX_CHIPS);
             const more = chips.length - shown.length;
+            const label = labelOf(d.iso);
             return (
               <div
                 key={d.iso}
-                className={`relative flex min-h-[104px] flex-col gap-1 rounded-field border p-2 xl:min-h-[118px] ${
-                  weekend ? "border-border bg-surface-muted" : "border-border bg-surface"
-                } ${today ? "border-accent ring-1 ring-accent" : ""}`}
+                className={`relative flex min-h-[104px] flex-col gap-1 overflow-hidden rounded-field border p-2 transition-opacity xl:min-h-[118px] ${
+                  weekend && !label ? "border-border bg-surface-muted" : "border-border bg-surface"
+                } ${today ? "border-accent ring-1 ring-accent" : ""} ${dimmed(d.iso) ? "opacity-35" : ""}`}
               >
+                {label && (
+                  <>
+                    <span aria-hidden className={`pointer-events-none absolute inset-0 ${LABEL_TINT[label.color]}`} />
+                    <span aria-hidden className={`pointer-events-none absolute inset-x-0 top-0 h-1 ${LABEL_SOLID[label.color]}`} />
+                  </>
+                )}
                 {/* Whole cell opens the day; checkboxes sit above (z-10). */}
-                <button
-                  type="button"
-                  onClick={() => setOpenDay(d.iso)}
-                  aria-label={`Ouvrir le ${formatLongDay(d.iso).toLowerCase()}${chips.length ? ` (${chips.length} élément${chips.length > 1 ? "s" : ""})` : ""}`}
+                <DayButton
+                  iso={d.iso}
+                  onOpen={() => setOpenDay(d.iso)}
+                  aria-label={`Ouvrir le ${formatLongDay(d.iso).toLowerCase()}${label ? `, étiquette ${label.name}` : ""}${chips.length ? ` (${chips.length} élément${chips.length > 1 ? "s" : ""})` : ""}`}
                   className="absolute inset-0 rounded-field focus-visible:outline-offset-[-3px]"
                 />
-                <span
-                  className={`pointer-events-none relative w-fit text-sm font-semibold ${
-                    today ? "rounded-full bg-accent px-2 text-on-accent" : "text-text"
-                  }`}
-                >
-                  {d.day}
+                <span className="pointer-events-none relative flex min-w-0 items-center gap-1.5">
+                  <span
+                    className={`w-fit shrink-0 text-sm font-semibold ${
+                      today ? "rounded-full bg-accent px-2 text-on-accent" : "text-text"
+                    }`}
+                  >
+                    {d.day}
+                  </span>
+                  {label && <LabelTag label={label} />}
                 </span>
                 <div className="pointer-events-none relative flex min-w-0 flex-col gap-1 [&_label]:pointer-events-auto">
                   {shown.map((c) => <div key={c.key} className="min-w-0">{c.node}</div>)}
@@ -174,14 +204,18 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
               if (!d) return <span key={`blank-${i}`} aria-hidden />;
               const today = d.iso === todayIso;
               const dots = dayDots(data.days[d.iso]);
+              const label = labelOf(d.iso);
               return (
-                <button
+                <DayButton
                   key={d.iso}
-                  type="button"
-                  onClick={() => setOpenDay(d.iso)}
-                  aria-label={formatLongDay(d.iso)}
-                  className={`flex flex-col items-center gap-0.5 rounded-field py-1 ${d.weekday >= 6 ? "bg-surface-muted/70" : ""}`}
+                  iso={d.iso}
+                  onOpen={() => setOpenDay(d.iso)}
+                  aria-label={`${formatLongDay(d.iso)}${label ? `, étiquette ${label.name}` : ""}`}
+                  className={`relative flex touch-manipulation flex-col items-center gap-0.5 overflow-hidden rounded-field py-1 transition-opacity select-none [-webkit-touch-callout:none] ${
+                    label ? LABEL_TINT[label.color] : d.weekday >= 6 ? "bg-surface-muted/70" : ""
+                  } ${dimmed(d.iso) ? "opacity-35" : ""}`}
                 >
+                  {label && <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${LABEL_SOLID[label.color]}`} />}
                   <span
                     className={`flex size-7 items-center justify-center rounded-full text-sm ${
                       today ? "bg-accent font-semibold text-on-accent" : "text-text"
@@ -192,30 +226,39 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
                   <span className="flex h-1.5 gap-0.5">
                     {dots.map((c, j) => <span key={j} className={`size-1.5 rounded-full ${c}`} />)}
                   </span>
-                </button>
+                </DayButton>
               );
             })}
           </div>
         </div>
 
         <ol className="flex flex-col gap-2" aria-label="Agenda du mois">
-          {Object.keys(data.days).sort().map((iso) => (
-            <li key={iso}>
-              <button
-                type="button"
-                onClick={() => setOpenDay(iso)}
-                className={`w-full rounded-card border bg-surface p-4 text-left ${iso === todayIso ? "border-accent" : "border-border"}`}
-              >
-                <span className="text-xs font-semibold tracking-wide text-accent-text uppercase">
-                  {formatShortDay(iso)} · {formatLongDay(iso).split(" ")[0]}
-                </span>
-                <span className="mt-2 flex flex-col gap-1.5">
-                  {dayChips(data.days[iso]).map((c) => <span key={c.key} className="block min-w-0">{c.node}</span>)}
-                </span>
-              </button>
-            </li>
-          ))}
-          {Object.keys(data.days).length === 0 && (
+          {agendaDays.map((iso) => {
+            const label = labelOf(iso);
+            return (
+              <li key={iso} className={`transition-opacity ${dimmed(iso) ? "opacity-35" : ""}`}>
+                <DayButton
+                  iso={iso}
+                  onOpen={() => setOpenDay(iso)}
+                  className={`relative w-full touch-manipulation overflow-hidden rounded-card border bg-surface p-4 text-left select-none [-webkit-touch-callout:none] ${iso === todayIso ? "border-accent" : "border-border"}`}
+                >
+                  {label && <span aria-hidden className={`absolute inset-y-0 left-0 w-1 ${LABEL_SOLID[label.color]}`} />}
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold tracking-wide text-accent-text uppercase">
+                      {formatShortDay(iso)} · {formatLongDay(iso).split(" ")[0]}
+                    </span>
+                    {label && <LabelTag label={label} className="text-xs" />}
+                  </span>
+                  {data.days[iso] && (
+                    <span className="mt-2 flex flex-col gap-1.5">
+                      {dayChips(data.days[iso]).map((c) => <span key={c.key} className="block min-w-0">{c.node}</span>)}
+                    </span>
+                  )}
+                </DayButton>
+              </li>
+            );
+          })}
+          {agendaDays.length === 0 && (
             <li className="rounded-card border border-dashed border-border p-4 text-sm text-text-muted">
               Rien de prévu ce mois-ci. Touche un jour pour ajouter une tâche ou une date.
             </li>
@@ -244,5 +287,20 @@ export function CalendarView({ month, current, todayIso, data }: CalendarViewPro
       </Sheet>
     </main>
     </GoalProgressProvider>
+  );
+}
+
+/** Day button: click opens the day; right click / long press / Shift+F10 opens the label menu. */
+function DayButton({
+  iso,
+  onOpen,
+  children,
+  ...props
+}: { iso: string; onOpen: () => void; children?: React.ReactNode } & Omit<React.ComponentProps<"button">, "onClick" | "type">) {
+  const trigger = useDayMenuTrigger(iso);
+  return (
+    <button type="button" {...props} {...trigger} onClick={onOpen}>
+      {children}
+    </button>
   );
 }

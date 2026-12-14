@@ -56,6 +56,8 @@ export type Profile = {
   theme: string;
   theme_dark: string;
   follow_system: boolean;
+  /** Default day labels already created (migration 20261210000000_day_labels). */
+  day_labels_seeded: boolean;
 } & Timestamps;
 
 export type Goal = {
@@ -178,6 +180,23 @@ export type HabitLog = {
   created_at: string;
 };
 
+/** Colored label for calendar days (max 8 per user). */
+export type DayLabel = {
+  id: string;
+  user_id: string;
+  name: string;
+  color: TileColor;
+  position: number;
+} & Timestamps;
+
+/** One label per user and day. date: "YYYY-MM-DD". */
+export type DayMark = {
+  user_id: string;
+  date: string;
+  label_id: string;
+  created_at: string;
+};
+
 /** View goal_progress (security_invoker): done / total linked tasks. */
 export type GoalProgressRow = {
   goal_id: string;
@@ -201,6 +220,8 @@ export type Database = {
       week_priorities: Table<WeekPriority, "week_start" | "position">;
       habits: Table<Habit, "title">;
       habit_logs: Table<HabitLog, "habit_id" | "date">;
+      day_labels: Table<DayLabel, "name">;
+      day_marks: Table<DayMark, "date" | "label_id">;
       reminder_deliveries: Table<
         ReminderDelivery,
         "reminder_id" | "user_id" | "channel"
@@ -209,7 +230,9 @@ export type Database = {
     Views: {
       goal_progress: { Row: GoalProgressRow; Relationships: [] };
     };
-    Functions: { [_ in never]: never };
+    Functions: {
+      ensure_default_day_labels: { Args: Record<string, never>; Returns: undefined };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

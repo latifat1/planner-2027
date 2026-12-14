@@ -3,8 +3,9 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getViewer } from "@/lib/profile";
 import { toIsoDate, zonedToday } from "@/lib/dates";
-import { clampMonth, parseMonthParam } from "@/lib/calendar";
+import { clampMonth, monthEnd, monthStart, parseMonthParam } from "@/lib/calendar";
 import { getMonthData } from "@/lib/calendar-data";
+import { getDayLabels } from "@/lib/day-labels-data";
 import { CalendarView } from "./_components/CalendarView";
 
 export const metadata: Metadata = { title: "Calendrier" };
@@ -19,8 +20,8 @@ async function CalendarLoader({ searchParams }: { searchParams: PageProps<"/cale
   const requested = parseMonthParam(Array.isArray(params.mois) ? params.mois[0] : params.mois);
   const month = requested ? clampMonth(requested) : current;
 
-  const data = await getMonthData(month);
-  return <CalendarView month={month} current={current} todayIso={toIsoDate(today)} data={data} />;
+  const [data, labels] = await Promise.all([getMonthData(month), getDayLabels(monthStart(month), monthEnd(month))]);
+  return <CalendarView month={month} current={current} todayIso={toIsoDate(today)} data={data} labels={labels} />;
 }
 
 function CalendarSkeleton() {

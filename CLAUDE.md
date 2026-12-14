@@ -75,6 +75,13 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
 - Calendrier : `events` (dates importantes : titre, date, heure optionnelle, couleur,
   note), `month_goals` (5 max par mois, limite garantie par un trigger), `month_reviews`
   (un bilan par mois, `unique (user_id, month)`). `month` = 1er jour du mois.
+- Étiquettes de jour : `day_labels` (8 max, trigger ; nom 1–20 car. ; couleur `tile-*`) et
+  `day_marks` (une par jour, clé `(user_id, date)`, supprimées avec leur étiquette). Étiquettes
+  par défaut créées une seule fois par `ensure_default_day_labels()` (drapeau
+  `profiles.day_labels_seeded`), appelée par `getDayLabels()` (`src/lib/day-labels-data.ts`).
+  Affichage : teinte `LABEL_TINT` (toujours sur `surface`) + bande `LABEL_SOLID`
+  (`src/lib/day-labels.ts`, contraste testé dans tous les thèmes). UI client :
+  `src/components/day-labels/DayLabels.tsx` (menu clic droit / appui long, légende-filtre, gestion).
 - Semaine : `week_priorities` (Top 3, `week_start` = lundi, `position` 1–3), `habits`
   (6 actives max, trigger), `habit_logs` (un par habitude et par jour). Semaines ISO dans
   l'URL (`/semaine?semaine=2027-W01`), calculs dans `src/lib/week.ts`.

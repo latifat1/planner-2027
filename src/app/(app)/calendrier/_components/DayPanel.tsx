@@ -14,6 +14,7 @@ import { FormMessage } from "@/components/ui/FormMessage";
 import { CloseIcon } from "@/components/icons";
 import { TaskToggle, VisionChip } from "./DayChips";
 import { GoalPercent, GoalProgressBar } from "@/components/goals/GoalProgress";
+import { DayLabelPicker } from "@/components/day-labels/DayLabels";
 
 type Mode = { kind: "view" } | { kind: "task" } | { kind: "event"; event?: CalendarEvent };
 
@@ -47,6 +48,8 @@ export function DayPanel({
           + Date importante
         </button>
       </div>
+
+      <DayLabelPicker iso={iso} />
 
       {empty && <p className="text-sm text-text-muted">Rien de prévu ce jour-là pour l&apos;instant.</p>}
 

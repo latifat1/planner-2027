@@ -1,5 +1,6 @@
 import { getViewer } from "@/lib/profile";
 import { getGoals, type GoalSummary } from "@/lib/vision";
+import { getDayLabels, type DayLabelsData } from "@/lib/day-labels-data";
 import { weekEnd, weekStart, type WeekKey } from "@/lib/week";
 import type { Habit, Task, TileColor, WeekPriority } from "@/types/database";
 
@@ -19,6 +20,8 @@ export type WeekData = {
   /** False until the week migration (week_priorities, habits, habit_logs) is applied. */
   weekTablesReady: boolean;
   timezone: string;
+  /** Calendar day labels of this week (header color). */
+  dayLabels: DayLabelsData;
 };
 
 /** Everything shown on /semaine. Call after `await connection()` (CLAUDE.md rule). */
@@ -27,7 +30,7 @@ export async function getWeekData(week: WeekKey): Promise<WeekData> {
   const from = weekStart(week);
   const to = weekEnd(week);
 
-  const [tasksRes, unscheduledRes, prioritiesRes, habitsRes, logsRes, goals] = await Promise.all([
+  const [tasksRes, unscheduledRes, prioritiesRes, habitsRes, logsRes, goals, dayLabels] = await Promise.all([
     supabase
       .from("tasks")
       .select("id, title, is_done, category, due_date, goal_id")
@@ -56,6 +59,7 @@ export async function getWeekData(week: WeekKey): Promise<WeekData> {
       .order("created_at", { ascending: true }),
     supabase.from("habit_logs").select("habit_id, date").eq("user_id", userId).gte("date", from).lte("date", to),
     getGoals(),
+    getDayLabels(from, to),
   ]);
 
   const tasks = tasksRes.data ?? [];
@@ -76,5 +80,6 @@ export async function getWeekData(week: WeekKey): Promise<WeekData> {
     goals: goals.map((g) => ({ id: g.id, title: g.title, area: g.area })),
     weekTablesReady,
     timezone,
+    dayLabels,
   };
 }

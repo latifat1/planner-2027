@@ -368,6 +368,54 @@ async function seedWeek(): Promise<string> {
 
 const weekSummary = await seedWeek();
 
+// --- Day labels (calendar) — needs the day_labels migration ---------------------------
+async function seedDayLabels(): Promise<string> {
+  const probe = await supabase.from("day_marks").select("date").limit(1);
+  if (probe.error) return "étiquettes ignorées (migration day_labels non exécutée)";
+
+  // Default labels (once per account), then only the marks are reset: renamed or
+  // custom labels are kept.
+  await supabase.rpc("ensure_default_day_labels");
+  const { data: labels } = await supabase.from("day_labels").select("id, name").eq("user_id", userId);
+  const labelId = (name: string) => labels?.find((l) => l.name === name)?.id;
+
+  {
+    const { error } = await supabase.from("day_marks").delete().eq("user_id", userId);
+    if (error) throw new Error(`Suppression day_marks : ${error.message}`);
+  }
+
+  const monday = plusDays(-(((today.getUTCDay() + 6) % 7)));
+  const weekDay = (i: number) => isoDate(new Date(monday.getTime() + i * DAY));
+  const wanted: [string, string][] = [
+    // Current week first (visible on /semaine and the home week strip).
+    [weekDay(0), "Important"],
+    [weekDay(4), "Urgent"],
+    [weekDay(6), "Repos"],
+    ["2026-12-09", "Rendez-vous"],
+    ["2026-12-14", "Perso"],
+    ["2026-12-18", "À préparer"],
+    ["2026-12-24", "Repos"],
+    ["2026-12-31", "Perso"],
+    ["2027-01-01", "Repos"],
+    ["2027-01-04", "Important"],
+    ["2027-01-12", "Rendez-vous"],
+    ["2027-01-15", "Urgent"],
+    ["2027-01-22", "À préparer"],
+    ["2027-01-31", "Important"],
+  ];
+  const byDate = new Map<string, string>();
+  for (const [date, name] of wanted) {
+    const id = labelId(name);
+    if (id && !byDate.has(date)) byDate.set(date, id);
+  }
+  const rows = [...byDate].map(([date, label_id]) => ({ date, label_id, user_id: userId }));
+  const { error } = await supabase.from("day_marks").insert(rows);
+  if (error) throw new Error(`Jours marqués : ${error.message}`);
+  return `${rows.length} jours marqués`;
+}
+
+const labelsSummary = await seedDayLabels();
+
 // --- Vision board ----------------------------------------------------------------
 
 /** Minimal PNG encoder: vertical gradient between two RGB colors. */
@@ -499,5 +547,5 @@ await supabase.auth.signOut();
 console.log(
   `OK : ${goals.length} objectifs, ${taskRows.length} tâches, ${reminderRows.length} rappels, ` +
     (keepVision ? "vision board conservé" : `${visionCount} éléments de vision board`) +
-    `, ${calendarSummary}, ${weekSummary}.`,
+    `, ${calendarSummary}, ${weekSummary}, ${labelsSummary}.`,
 );
