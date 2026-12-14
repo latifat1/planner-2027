@@ -82,6 +82,13 @@ for (const table of resetTables) {
   if (error) throw new Error(`Profil : ${error.message}`);
 }
 
+// Test account (fake address): flagged so that the sending job never e-mails it
+// (status "skipped", reason "adresse de test"). Needs migration 20261211000000.
+{
+  const { error } = await supabase.from("profiles").update({ is_test_account: true }).eq("id", userId);
+  if (error) console.warn(`Compte de test non marqué (migration reminder_sending non exécutée ?) : ${error.message}`);
+}
+
 // --- Goals --------------------------------------------------------------------
 // No "progress": it is computed from linked tasks (goal_progress view).
 const goalRows = [

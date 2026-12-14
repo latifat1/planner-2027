@@ -58,6 +58,12 @@ export type Profile = {
   follow_system: boolean;
   /** Default day labels already created (migration 20261210000000_day_labels). */
   day_labels_seeded: boolean;
+  // Sending (migration 20261211000000_reminder_sending).
+  /** WhatsApp consent; whatsapp_consent_at is set exactly when it is true. */
+  whatsapp_consent: boolean;
+  whatsapp_consent_at: string | null;
+  /** Test account (fake address): never receives a real e-mail or message. */
+  is_test_account: boolean;
 } & Timestamps;
 
 export type Goal = {
@@ -110,7 +116,13 @@ export type Reminder = {
   next_run_at: string | null;
   goal_id: string | null;
   task_id: string | null;
+  /** Claimed by a sending run until then (also the delay before a retry). */
+  locked_until: string | null;
+  /** Retries already done for the current occurrence (0–2). */
+  retry_count: number;
 } & Timestamps;
+
+export type DeliveryStatus = "pending" | "sent" | "failed" | "skipped" | "uncertain";
 
 export type ReminderDelivery = {
   id: string;
@@ -121,6 +133,16 @@ export type ReminderDelivery = {
   sent_at: string;
   opened_at: string | null;
   created_at: string;
+  updated_at: string;
+  /** "uncertain": interrupted after calling the provider, never re-sent. */
+  status: DeliveryStatus;
+  error: string | null;
+  provider_message_id: string | null;
+  /** Occurrence (reminders.next_run_at) this send belongs to; null for tests. */
+  scheduled_for: string | null;
+  /** Random token of the e-mail button (/r/<token>). */
+  open_token: string;
+  is_test: boolean;
 };
 
 /** Important date (birthday, appointment, deadline). time: "HH:MM:SS" or null. */
@@ -197,6 +219,25 @@ export type DayMark = {
   created_at: string;
 };
 
+/** Row returned by claim_due_reminders() (service role only). */
+export type ClaimedReminderRow = {
+  id: string;
+  user_id: string;
+  title: string;
+  schedule: ReminderSchedule;
+  channels: ReminderChannel[];
+  next_run_at: string;
+  retry_count: number;
+  goal_title: string | null;
+  task_title: string | null;
+  task_due_date: string | null;
+  email: string | null;
+  timezone: string;
+  phone: string | null;
+  whatsapp_consent: boolean;
+  is_test_account: boolean;
+};
+
 /** View goal_progress (security_invoker): done / total linked tasks. */
 export type GoalProgressRow = {
   goal_id: string;
@@ -232,6 +273,8 @@ export type Database = {
     };
     Functions: {
       ensure_default_day_labels: { Args: Record<string, never>; Returns: undefined };
+      claim_due_reminders: { Args: { p_limit?: number; p_lock_seconds?: number }; Returns: ClaimedReminderRow[] };
+      mark_delivery_opened: { Args: { p_token: string }; Returns: string | null };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

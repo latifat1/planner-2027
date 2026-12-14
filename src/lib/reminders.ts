@@ -27,6 +27,9 @@ export type AlertSettings = {
   quietEnd: string;
   maxCalls: number;
   phone: string | null;
+  whatsappConsent: boolean;
+  /** ISO date of the consent, null without consent. */
+  whatsappConsentAt: string | null;
 };
 
 export type RemindersData = {
@@ -101,6 +104,8 @@ export async function getRemindersData(): Promise<RemindersData> {
       quietEnd: hm(profile?.quiet_end, "07:00"),
       maxCalls: profile?.max_calls_per_day ?? 2,
       phone: profile?.phone ?? null,
+      whatsappConsent: profile?.whatsapp_consent ?? false,
+      whatsappConsentAt: profile?.whatsapp_consent_at ?? null,
     },
     ready,
     timezone,

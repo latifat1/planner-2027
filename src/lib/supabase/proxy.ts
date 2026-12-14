@@ -6,6 +6,8 @@ import { shouldRefresh } from "./session";
 // "/auth/confirmation" receives the e-mail confirmation link (user not signed in yet).
 const PUBLIC_PATHS = ["/", "/connexion", "/inscription", "/auth/confirmation"];
 const AUTH_PAGES = ["/connexion", "/inscription"];
+// "/r/<token>": button of the reminder e-mails (marks opened_at, then redirects).
+const PUBLIC_PREFIXES = ["/r/"];
 
 /**
  * Refreshes the Supabase session cookies and guards protected routes.
@@ -53,7 +55,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
-  const isPublic = PUBLIC_PATHS.includes(pathname);
+  const isPublic = PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
 
   if (!isLoggedIn && !isPublic) {
     const url = request.nextUrl.clone();

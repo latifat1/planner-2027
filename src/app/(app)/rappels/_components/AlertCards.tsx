@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import type { AlertSettings } from "@/lib/reminders";
-import { saveAlertSettings, type AlertSettingsInput } from "../actions";
+import { saveAlertSettings, sendTestReminder, type AlertSettingsInput, type TestSendResult } from "../actions";
 import { Sheet } from "@/components/ui/Sheet";
 import { Switch } from "@/components/ui/Switch";
 import { Button } from "@/components/ui/Button";
@@ -41,8 +41,42 @@ export function ChannelsCard() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-text-muted">Tu peux déjà tout préparer : l&apos;envoi des rappels arrive bientôt.</p>
+      <p className="mt-3 text-xs text-text-muted">
+        Les rappels par e-mail partent à l&apos;heure prévue. WhatsApp arrive bientôt.
+      </p>
+      {process.env.NODE_ENV === "development" && <TestSendButton />}
     </section>
+  );
+}
+
+/** Development only: sends the next active reminder by e-mail right now (real pipeline). */
+function TestSendButton() {
+  const [result, setResult] = useState<TestSendResult | null>(null);
+  const [pending, startTransition] = useTransition();
+  return (
+    <div className="mt-4 flex flex-col gap-2 border-t border-dashed border-border pt-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={pending}
+          onClick={() =>
+            startTransition(async () => {
+              setResult(null);
+              setResult(await sendTestReminder());
+            })
+          }
+        >
+          {pending ? "Envoi…" : "M'envoyer un rappel test"}
+        </Button>
+        <span className="text-[11px] font-medium tracking-wide text-text-muted uppercase">Développement</span>
+      </div>
+      {result && (
+        <p role={result.error ? "alert" : "status"} className={`text-sm ${result.error ? "text-accent-text" : "text-text"}`}>
+          {result.message}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -201,6 +235,11 @@ export function InsistentCard({ settings: initial, ready }: { settings: AlertSet
         <button type="button" className={chip} onClick={() => setEditing(true)}>
           {settings.phone ? `Numéro : ${settings.phone}` : "+ Ajouter mon numéro"}
         </button>
+        {settings.phone && (
+          <button type="button" className={chip} onClick={() => setEditing(true)}>
+            {settings.whatsappConsent ? "WhatsApp : accord donné" : "WhatsApp : pas d'accord"}
+          </button>
+        )}
       </div>
 
       {!ready && <p className="mt-3 text-xs text-text-muted">{MIGRATION_NOTE}</p>}
@@ -236,6 +275,7 @@ function CallSettingsForm({
   const [quietEnd, setQuietEnd] = useState(settings.quietEnd);
   const [maxCalls, setMaxCalls] = useState(settings.maxCalls);
   const [phone, setPhone] = useState(settings.phone ?? "");
+  const [consent, setConsent] = useState(settings.whatsappConsent);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
@@ -245,11 +285,18 @@ function CallSettingsForm({
       onSubmit={(e) => {
         e.preventDefault();
         const input: AlertSettingsInput = ready ? { quietStart, quietEnd, maxCalls, phone } : { phone };
+        if (consent !== settings.whatsappConsent) input.whatsappConsent = consent;
         startTransition(async () => {
           const r = await saveAlertSettings(input);
           if (r.error) return setError(r.error);
           const normalized = phone.replace(/[\s.\-()]/g, "") || null;
-          onDone(ready ? { quietStart, quietEnd, maxCalls, phone: normalized } : { phone: normalized });
+          const phoneChanged = normalized !== settings.phone;
+          const keep = consent && !!normalized;
+          const whatsapp = {
+            whatsappConsent: keep,
+            whatsappConsentAt: keep ? (settings.whatsappConsent && !phoneChanged ? settings.whatsappConsentAt : new Date().toISOString()) : null,
+          };
+          onDone(ready ? { quietStart, quietEnd, maxCalls, phone: normalized, ...whatsapp } : { phone: normalized, ...whatsapp });
         });
       }}
     >
@@ -292,6 +339,24 @@ function CallSettingsForm({
           className={fieldClasses}
         />
       </Field>
+
+      <label className="flex items-start gap-3 text-sm text-text">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-accent"
+        />
+        <span>
+          J&apos;accepte de recevoir mes rappels par WhatsApp sur ce numéro.
+          <span className="mt-0.5 block text-xs text-text-muted">
+            {settings.whatsappConsent && settings.whatsappConsentAt && consent
+              ? `Accord donné le ${new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric" }).format(new Date(settings.whatsappConsentAt))}. `
+              : ""}
+            Sans cet accord, aucun message WhatsApp n&apos;est envoyé. Tu peux le retirer à tout moment.
+          </span>
+        </span>
+      </label>
 
       <div className="flex gap-2">
         <Button type="submit" disabled={pending}>{pending ? "Enregistrement…" : "Enregistrer"}</Button>

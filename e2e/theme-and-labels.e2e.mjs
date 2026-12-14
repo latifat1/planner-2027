@@ -45,6 +45,13 @@ async function open(vp, path) {
 
 const themeDialog = (page) => page.getByRole("dialog", { name: "Thème" });
 
+/** Clicks a theme and waits for its Server Action (profile save) to answer. */
+async function pickTheme(page, name) {
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+  await themeDialog(page).getByRole("button", { name }).click();
+  await saved;
+}
+
 for (const vp of VIEWPORTS) {
   describe(`popover du thème (${vp.name})`, () => {
     for (const path of ["/accueil", "/calendrier", "/vision"]) {
@@ -57,17 +64,18 @@ for (const vp of VIEWPORTS) {
           assert.equal(await button.getAttribute("aria-expanded"), "true");
 
           const ocean = themeDialog(page).getByRole("button", { name: "Océan" });
-          await ocean.click();
+          await pickTheme(page, "Océan");
           await page.waitForFunction(() => document.documentElement.dataset.theme === "ocean");
           assert.equal(await ocean.getAttribute("aria-pressed"), "true");
           assert.ok(await themeDialog(page).isVisible(), "le popover reste ouvert après le choix");
 
           // Back to the default theme (also saved in the profile).
-          await themeDialog(page).getByRole("button", { name: "Terracotta" }).click();
+          await pickTheme(page, "Terracotta");
           await page.waitForFunction(() => document.documentElement.dataset.theme === "terracotta");
           await page.keyboard.press("Escape");
           await themeDialog(page).waitFor({ state: "hidden" });
-          assert.equal(await button.getAttribute("aria-expanded"), "false");
+          // The native dialog closes at once; React updates aria-expanded right after.
+          await button.and(page.locator('[aria-expanded="false"]')).waitFor({ timeout: 5_000 });
           assert.deepEqual(errors, []);
         } finally {
           await ctx.close();

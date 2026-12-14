@@ -11,7 +11,8 @@
     "seed:test": "node scripts/seed-test-account.ts",
     "db:check": "supabase migration list --remote && supabase db push --remote --dry-run",
     "db:push": "supabase db push --remote",
-    "test:e2e": "node --test --test-concurrency=1 \"e2e/**/*.e2e.mjs\""
+    "test:e2e": "node --test --test-concurrency=1 \"e2e/**/*.e2e.mjs\"",
+    "edge:sync": "node scripts/sync-edge-shared.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

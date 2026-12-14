@@ -42,7 +42,9 @@ escalade : notification → WhatsApp/SMS → appel).
 
 ## Routes
 
-- Publiques : `/`, `/connexion`, `/inscription`
+- Publiques : `/`, `/connexion`, `/inscription`, et `/r/<token>` (lien « Ouvrir mon planner »
+  des e-mails : marque `opened_at` puis redirige ; préfixes publics dans `PUBLIC_PREFIXES`,
+  `src/lib/supabase/proxy.ts`)
 - Tout le reste est protégé (redirection vers `/connexion?next=…`)
 - Groupes : `src/app/(auth)/` (pages publiques d'authentification),
   `src/app/(app)/` (pages protégées)
@@ -69,9 +71,14 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
   réactivation, null si inactif. `reminders.color` = couleurs des tuiles.
 - Réglages du rappel insistant dans `profiles` : `insistent_enabled`, `sms_delay_min` (5/10/15),
   `call_delay_min` (15/30/60), `quiet_start`/`quiet_end`, `max_calls_per_day` (0–5), `phone`
-  (format international, non vérifié).
+  (format international, non vérifié), `whatsapp_consent` + `whatsapp_consent_at` (accord
+  daté, effacé si le numéro change ; **sans accord, jamais de WhatsApp**), `is_test_account`.
 - `reminder_deliveries` : lecture seule côté client ; les écritures (envoi, escalade,
-  `opened_at`) se font côté serveur avec la clé service role.
+  `opened_at`) se font côté serveur avec la clé service role. `status` : `pending`, `sent`,
+  `failed`, `skipped` (raison dans `error`), `uncertain` (envoi interrompu après l'appel au
+  fournisseur : **jamais renvoyé**). Une ligne par occurrence et canal (`scheduled_for`,
+  index unique hors tests) ; `open_token` pour le lien ; `is_test` pour le bouton de test.
+
 - Calendrier : `events` (dates importantes : titre, date, heure optionnelle, couleur,
   note), `month_goals` (5 max par mois, limite garantie par un trigger), `month_reviews`
   (un bilan par mois, `unique (user_id, month)`). `month` = 1er jour du mois.
@@ -91,6 +98,33 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
   `width`, `height`, min 10 % × 12 %), `z_index` pour l'empilement.
 - Storage : buckets privés `avatars` et `vision`, fichiers rangés sous `{user_id}/…`,
   affichage via URLs signées.
+
+## Envoi des rappels (étape 8)
+
+- **Supabase Cron** (pg_cron + pg_net) appelle chaque minute l'Edge Function
+  `supabase/functions/send-reminders` (en-tête `x-cron-secret`). URL et secret dans le **Vault**
+  (`send_reminders_url`, `send_reminders_secret`) ; le cron ne fait rien sans eux.
+- La fonction réserve les rappels dus (`claim_due_reminders`, `for update skip locked`,
+  `locked_until`), envoie par canal via **Brevo** (`src/lib/brevo.ts`), puis recalcule
+  `next_run_at` (un `once` est désactivé). Échec → 2 nouvelles tentatives max (2 puis 10 min,
+  `retry_count`). Logique pure et testée dans `src/lib/reminder-dispatch.ts` ; accès base dans
+  `src/lib/reminder-store.ts` ; gabarit e-mail dans `src/lib/reminder-email.ts`.
+- **Compte de test** : jamais de vrai e-mail. `profiles.is_test_account` (posé par
+  `npm run seed:test`) et les domaines réservés (example.com, .test…) → `skipped`,
+  raison « adresse de test », cron compris.
+- **WhatsApp** préparé mais inactif tant que `BREVO_WHATSAPP_SENDER` /
+  `BREVO_WHATSAPP_TEMPLATE_ID` manquent. Le canal « Notification » (push) n'est pas encore envoyé.
+- **Code partagé** : la fonction (Deno) importe des copies de modules purs dans
+  `supabase/functions/_shared/`. Après toute modification de ces fichiers
+  (`EDGE_SHARED_FILES`, `scripts/sync-edge-shared.mjs`) : `npm run edge:sync`
+  (`src/lib/edge-shared.test.ts` échoue si les copies diffèrent), puis redéployer.
+- Secrets de la fonction : `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`,
+  `APP_URL`, `CRON_SECRET` (`supabase secrets set`). Déploiement :
+  `npx supabase functions deploy send-reminders --project-ref <ref> --no-verify-jwt --use-api`.
+- `APP_URL` (aussi dans `.env.local` et sur Vercel) : base des liens des e-mails, jamais en dur.
+- Bouton « M'envoyer un rappel test » sur `/rappels`, en développement uniquement
+  (`sendTestReminder`, 5 par heure max).
+- Ne jamais afficher ni journaliser les clés Brevo.
 
 ## Identité visuelle
 

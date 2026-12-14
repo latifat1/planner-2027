@@ -22,13 +22,14 @@ async function requireUser() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
-  if (!userId) return { supabase, userId: undefined, timezone: "", ready: false };
+  if (!userId) return { supabase, userId: undefined, timezone: "", ready: false, profile: null };
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", userId).maybeSingle();
   return {
     supabase,
     userId,
     timezone: safeTimezone(profile?.timezone),
     ready: !!profile && "insistent_enabled" in profile,
+    profile,
   };
 }
 
@@ -220,10 +221,12 @@ export type AlertSettingsInput = Partial<{
   quietEnd: string;
   maxCalls: number;
   phone: string;
+  /** WhatsApp consent for the saved number (date recorded server-side). */
+  whatsappConsent: boolean;
 }>;
 
 export async function saveAlertSettings(input: AlertSettingsInput): Promise<ReminderActionResult> {
-  const { supabase, userId, ready } = await requireUser();
+  const { supabase, userId, ready, profile } = await requireUser();
   if (!userId) return { error: SESSION_EXPIRED };
 
   const update: Partial<Profile> = {};
@@ -235,6 +238,25 @@ export async function saveAlertSettings(input: AlertSettingsInput): Promise<Remi
     update.phone = phone || null;
   }
   if (!ready && Object.keys(input).some((k) => k !== "phone")) return { error: NEEDS_MIGRATION };
+
+  // WhatsApp consent: given for a number; removed with the number or when it changes.
+  const sendingReady = !!profile && "whatsapp_consent" in profile;
+  if (sendingReady) {
+    const phoneAfter = "phone" in update ? update.phone : profile.phone;
+    const phoneChanged = "phone" in update && update.phone !== profile.phone;
+    if (input.whatsappConsent === true) {
+      if (!phoneAfter) return { error: "Ajoute ton numéro pour accepter les rappels WhatsApp." };
+      if (!profile.whatsapp_consent || phoneChanged) {
+        update.whatsapp_consent = true;
+        update.whatsapp_consent_at = new Date().toISOString();
+      }
+    } else if (input.whatsappConsent === false || (phoneChanged && profile.whatsapp_consent)) {
+      update.whatsapp_consent = false;
+      update.whatsapp_consent_at = null;
+    }
+  } else if ("whatsappConsent" in input) {
+    return { error: "Disponible après la mise à jour de la base (migration reminder_sending)." };
+  }
 
   if ("insistentEnabled" in input) update.insistent_enabled = !!input.insistentEnabled;
   if ("smsDelay" in input) {
@@ -267,4 +289,47 @@ export async function saveAlertSettings(input: AlertSettingsInput): Promise<Remi
   }
   refresh();
   return {};
+}
+
+// ===========================================================================
+// Test send (development only): calls the Edge Function "send-reminders"
+// ===========================================================================
+
+export type TestSendResult = { message: string; error?: boolean };
+
+/** Sends the next active reminder by e-mail now (same template, link and delivery row as the cron). */
+export async function sendTestReminder(): Promise<TestSendResult> {
+  if (process.env.NODE_ENV !== "development") return { error: true, message: "Disponible en développement uniquement." };
+  const appUrl = process.env.APP_URL;
+  if (!appUrl) return { error: true, message: "APP_URL manquant dans .env.local (ex. http://localhost:3000)." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!claims?.claims?.sub) return { error: true, message: SESSION_EXPIRED };
+  // User verified above; the access token is forwarded so the function can check it again.
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: true, message: SESSION_EXPIRED };
+
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/send-reminders`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ mode: "test", appUrl }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status === 404) return { error: true, message: "La fonction send-reminders n'est pas encore déployée." };
+    const body = (await res.json().catch(() => null)) as { message?: unknown; error?: unknown; status?: unknown } | null;
+    if (body && typeof body.message === "string") {
+      return { message: body.message, error: body.status === "failed" || (body.error === true && !body.status) };
+    }
+    if (body && typeof body.error === "string") return { error: true, message: body.error };
+    return { error: true, message: `Réponse inattendue de la fonction (${res.status}).` };
+  } catch {
+    return { error: true, message: "Fonction d'envoi injoignable." };
+  }
 }
