@@ -28,7 +28,7 @@ escalade : notification → WhatsApp/SMS → appel).
   - Rafraîchissement de session + protection des routes : `src/lib/supabase/proxy.ts`
   - Migrations SQL : `supabase/migrations/`, appliquées avec la CLI (`npm run db:check`
     pour voir ce qui partira, puis `npm run db:push`). Projet lié une fois avec
-    `npx supabase link --project-ref <ref>` (celui de `NEXT_PUBLIC_SUPABASE_URL`).
+    `npx supabase link <ref>` (celui de `NEXT_PUBLIC_SUPABASE_URL`).
     **La CLI (v3) vise la base locale (Docker) par défaut** : toute commande sur la base
     du projet prend `--remote` (`migration list --remote`, `db push --remote`), comme
     les scripts `db:*`. Config CLI : `supabase/config.jsonc`.
@@ -119,8 +119,9 @@ Toutes les tables ont la RLS activée : chaque utilisatrice ne voit que ses donn
   (`EDGE_SHARED_FILES`, `scripts/sync-edge-shared.mjs`) : `npm run edge:sync`
   (`src/lib/edge-shared.test.ts` échoue si les copies diffèrent), puis redéployer.
 - Secrets de la fonction : `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`,
-  `APP_URL`, `CRON_SECRET` (`supabase secrets set`). Déploiement :
-  `npx supabase functions deploy send-reminders --project-ref <ref> --no-verify-jwt --use-api`.
+  `APP_URL`, `CRON_SECRET` (`npx supabase secrets set --remote=<ref> …` ; `--project-ref` est
+  déprécié). Déploiement :
+  `npx supabase functions deploy send-reminders --remote=<ref> --no-verify-jwt --use-api`.
 - `APP_URL` (aussi dans `.env.local` et sur Vercel) : base des liens des e-mails, jamais en dur.
 - Bouton « M'envoyer un rappel test » sur `/rappels`, en développement uniquement
   (`sendTestReminder`, 5 par heure max).
