@@ -1,7 +1,7 @@
 // npm test — reminder e-mail template + Brevo client (fake fetch, no real call).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { buildReminderEmail, formatOccurrence } from "./reminder-email.ts";
+import { buildReminderEmail, formatOccurrence, formatTime } from "./reminder-email.ts";
 import { createBrevo } from "./brevo.ts";
 import { THEMES } from "./themes.ts";
 
@@ -17,22 +17,54 @@ const base = {
 };
 
 describe("reminder e-mail", () => {
-  it("French content: title, time, linked goal, button, text version", () => {
+  it("short precise subject: title and time", () => {
+    assert.equal(buildReminderEmail(base).subject, "Rappel : Revue de la semaine à 18h00");
+    const paris = buildReminderEmail({ ...base, timeZone: "Europe/Paris" });
+    assert.equal(paris.subject, "Rappel : Revue de la semaine à 19h00");
+  });
+
+  it("French content: title, time, linked goal, text link, text version", () => {
     const m = buildReminderEmail(base);
-    assert.equal(m.subject, "Rappel : Revue de la semaine");
-    assert.match(m.html, /Aujourd&#39;hui à 18h00/);
+    assert.match(m.html, /aujourd&#39;hui à 18h00/);
     assert.match(m.html, /Objectif lié : Lancer mon planner/);
     assert.match(m.html, /href="https:\/\/app\.test\/r\/abc"[^>]*>Ouvrir mon planner</);
     assert.match(m.html, /lang="fr"/);
-    assert.match(m.text, /Revue de la semaine\nAujourd'hui à 18h00\nObjectif lié : Lancer mon planner/);
-    assert.match(m.text, /Ouvrir mon planner : https:\/\/app\.test\/r\/abc/);
+    assert.equal(
+      m.text,
+      [
+        "Bonjour,",
+        "",
+        "Voici ton rappel :",
+        "Revue de la semaine",
+        "Prévu aujourd'hui à 18h00.",
+        "Objectif lié : Lancer mon planner",
+        "",
+        "Ouvrir mon planner :",
+        "https://app.test/r/abc",
+        "",
+        "--",
+        "Tu reçois ce message parce que tu as programmé ce rappel dans Planner 2027.",
+        "Pour ne plus le recevoir, désactive-le dans Mes rappels :",
+        "https://app.test/rappels",
+      ].join("\n"),
+    );
   });
 
-  it("uses the Terracotta colors from themes.ts", () => {
+  it("transactional look: white, plain text link, no button, no image, few colors", () => {
     const c = THEMES.find((t) => t.id === "terracotta")!.colors;
     const m = buildReminderEmail(base);
-    assert.ok(m.html.includes(`background:${c.accent}`));
-    assert.ok(m.html.includes(`color:${c["on-accent"]}`));
+    assert.match(m.html, /<body style="[^"]*background:#ffffff/);
+    assert.ok(!/<img|<table|<button|border-radius|display:none/i.test(m.html));
+    assert.ok(!m.html.includes(`background:${c.accent}`), "pas de bouton coloré");
+    const colors = new Set(m.html.match(/#[0-9a-f]{6}\b/gi)!.map((x) => x.toLowerCase()));
+    assert.ok(colors.size <= 5, `trop de couleurs : ${[...colors]}`);
+    assert.ok(!/gratuit|offre|promo|découvr|profite|exclusi|!/i.test(m.text + m.subject), "aucun mot marketing");
+  });
+
+  it("dates further away read naturally", () => {
+    const m = buildReminderEmail({ ...base, occurrence: "2027-01-01T09:00:00Z" });
+    assert.match(m.text, /Prévu le 1er janv\. à 9h00\./);
+    assert.equal(m.subject, "Rappel : Revue de la semaine à 9h00");
   });
 
   it("escapes HTML in titles", () => {
@@ -45,10 +77,12 @@ describe("reminder e-mail", () => {
   it("test e-mails are labelled", () => {
     const m = buildReminderEmail({ ...base, isTest: true });
     assert.match(m.subject, /^\[Test\] /);
-    assert.match(m.text, /^Ceci est un rappel de test\./);
+    assert.match(m.text, /^Bonjour,\n\nCeci est un rappel de test\./);
   });
 
-  it("formatOccurrence in the user's timezone", () => {
+  it("formatOccurrence / formatTime in the user's timezone", () => {
+    assert.equal(formatTime("2026-12-15T05:30:00Z", "Africa/Abidjan"), "5h30");
+    assert.equal(formatTime("2026-12-14T17:00:00Z", "Europe/Paris"), "18h00");
     assert.equal(formatOccurrence("2026-12-15T05:30:00Z", "Africa/Abidjan", NOW), "Demain à 5h30");
     assert.equal(formatOccurrence("2026-12-14T17:00:00Z", "Europe/Paris", NOW), "Aujourd'hui à 18h00");
   });
