@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { AuthError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { THEME_COOKIE, parsePrefs, serializePrefs } from "@/lib/themes";
+import { checkPassword } from "@/lib/password";
 
 export type AuthFormState = {
   error?: string;
@@ -57,7 +58,7 @@ function translateAuthError(error: AuthError): string {
     case "email_exists":
       return "Un compte existe déjà avec cette adresse e-mail. Essaie de te connecter.";
     case "weak_password":
-      return "Mot de passe trop faible : utilise au moins 8 caractères, en mélangeant lettres et chiffres.";
+      return "Mot de passe trop faible : au moins 10 caractères, avec une minuscule, une majuscule et un chiffre.";
     case "over_email_send_rate_limit":
       return "Limite d'envoi d'e-mails atteinte. Réessaie dans environ une heure.";
     case "over_request_rate_limit":
@@ -128,9 +129,9 @@ export async function signUp(
 
   if (!firstName) return { error: "Indique ton prénom.", values };
   if (!email) return { error: "Indique ton adresse e-mail.", values };
-  if (password.length < 8) {
-    return { error: "Le mot de passe doit contenir au moins 8 caractères.", values };
-  }
+  // New passwords only (sign-in does not check these rules: old accounts keep working).
+  const { issues } = checkPassword(password, { email });
+  if (issues.length) return { error: `Mot de passe à renforcer : ${issues.join(" ")}`, values };
 
   const origin = (await headers()).get("origin") ?? "";
   const supabase = await createClient();

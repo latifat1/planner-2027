@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { signUp, type AuthFormState } from "../actions";
+import { checkPassword } from "@/lib/password";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { PasswordField } from "@/components/ui/PasswordField";
 import { FormMessage } from "@/components/ui/FormMessage";
 
 export function SignUpForm() {
@@ -11,12 +13,24 @@ export function SignUpForm() {
     signUp,
     {},
   );
+  const [email, setEmail] = useState(state.values?.email ?? "");
+  const [password, setPassword] = useState("");
+  const [clientError, setClientError] = useState<string>();
 
   if (state.success) return <FormMessage success={state.success} />;
 
+  /** Same rules as the server: a weak password is not even sent. */
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    const { issues } = checkPassword(password, { email });
+    if (!issues.length) return setClientError(undefined);
+    e.preventDefault();
+    setClientError(`Mot de passe à renforcer : ${issues.join(" ")}`);
+    e.currentTarget.querySelector<HTMLInputElement>('input[name="password"]')?.focus();
+  }
+
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <FormMessage error={state.error} />
+    <form action={formAction} onSubmit={onSubmit} className="flex flex-col gap-4">
+      <FormMessage error={clientError ?? state.error} />
       <Input
         label="Prénom"
         name="firstName"
@@ -30,17 +44,19 @@ export function SignUpForm() {
         type="email"
         autoComplete="email"
         required
-        defaultValue={state.values?.email}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
       />
-      <Input
+      <PasswordField
         label="Mot de passe"
         name="password"
-        type="password"
         autoComplete="new-password"
-        minLength={8}
         required
+        withStrength
+        email={email}
+        value={password}
+        onValueChange={setPassword}
       />
-      <p className="-mt-2 text-xs text-text-muted">Au moins 8 caractères.</p>
       <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Création…" : "Créer mon compte"}
       </Button>

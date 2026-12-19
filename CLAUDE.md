@@ -48,6 +48,14 @@ escalade : notification → WhatsApp/SMS → appel).
 - Tout le reste est protégé (redirection vers `/connexion?next=…`)
 - Groupes : `src/app/(auth)/` (pages publiques d'authentification),
   `src/app/(app)/` (pages protégées)
+- **Mots de passe** (nouveaux seulement : inscription, et changement s'il est ajouté) : règles dans
+  `src/lib/password.ts` (module pur, testé) — 10 caractères min. (72 octets max.), une minuscule
+  a–z, une majuscule A–Z, un chiffre, refus des mots évidents (planner, 2027, password,
+  motdepasse) et de l'adresse e-mail. Vérifiées dans le formulaire **et** dans la Server Action
+  `signUp`. **Jamais à la connexion** : les comptes existants gardent leur ancien mot de passe.
+  Champ `PasswordField` (`src/components/ui/`) : afficher / masquer, et avec `withStrength`,
+  indicateur faible / moyen / solide (`role="meter"`) et messages précis. Supabase Auth doit
+  rester aligné : longueur min. 10, « Lowercase, uppercase letters and digits ».
 
 ## Données (résumé)
 
@@ -177,7 +185,7 @@ Exemples : `bg-surface text-text`, `text-text-muted`, `bg-accent text-on-accent`
 Après un changement de `@theme`, **redémarrer `next dev`** (le CSS n'est pas toujours recompilé).
 
 **Thèmes (12)** : source unique `src/lib/themes.ts` (valeurs de chaque token par thème, clairs et
-sombres, 3 marqués Premium mais ouverts à toutes). **Ajouter un thème = ajouter une entrée dans
+sombres, tous gratuits pour toutes : aucune notion de Premium). **Ajouter un thème = ajouter une entrée dans
 `THEMES`**, aucun composant à modifier. Le `@theme` de `globals.css` doit rester égal à Terracotta
 (vérifié par `src/lib/themes.test.ts`, qui contrôle aussi le contraste AA 4,5:1 de chaque thème).
 
