@@ -74,3 +74,12 @@ describe("theme preferences", () => {
     assert.equal(resolveThemeId({ ...p, followSystem: false }, true), "sauge");
   });
 });
+
+describe("themes are free for everyone", () => {
+  it("12 themes, no Premium notion", () => {
+    assert.equal(THEMES.length, 12);
+    for (const t of THEMES) assert.ok(!("premium" in t), t.id);
+    const picker = readFileSync(new URL("../components/layout/ThemePicker.tsx", import.meta.url), "utf8");
+    assert.ok(!/premium/i.test(picker), "ThemePicker ne doit plus parler de Premium");
+  });
+});

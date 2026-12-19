@@ -52,8 +52,6 @@ export type Theme = {
   /** "Clair · par défaut", "Sombre · luxe"… */
   label: string;
   scheme: ThemeScheme;
-  /** Marked "Premium" in the picker (usable by everyone for now). */
-  premium?: boolean;
   colors: ThemeColors;
 };
 
@@ -336,7 +334,6 @@ export const THEMES: Theme[] = [
     name: "Or & Noir",
     label: "Sombre · luxe",
     scheme: "dark",
-    premium: true,
     colors: dark({
       background: "#121212",
       surface: "#1c1c1c",
@@ -359,7 +356,6 @@ export const THEMES: Theme[] = [
     name: "Nuit étoilée",
     label: "Sombre",
     scheme: "dark",
-    premium: true,
     colors: dark({
       background: "#141733",
       surface: "#1c2044",
@@ -382,7 +378,6 @@ export const THEMES: Theme[] = [
     name: "Bordeaux",
     label: "Sombre · chaud",
     scheme: "dark",
-    premium: true,
     colors: dark({
       background: "#1e1214",
       surface: "#2a1a1d",

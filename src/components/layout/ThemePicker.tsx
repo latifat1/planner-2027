@@ -240,7 +240,7 @@ function Swatch({
       ref={ref}
       type="button"
       aria-pressed={active}
-      aria-label={`${t.name}${t.premium ? ", Premium" : ""}`}
+      aria-label={t.name}
       tabIndex={tabIndex}
       onClick={onClick}
       className={`flex flex-col items-center gap-0.5 rounded-field border-2 px-0.5 pt-1.5 pb-1 text-center transition focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none ${
@@ -254,9 +254,6 @@ function Swatch({
         <span className="absolute top-[7px] right-[8px] size-[7px] rounded-full" style={{ background: c.secondary }} />
       </span>
       <span className="text-[11px] leading-tight font-medium text-text">{t.name}</span>
-      {t.premium && (
-        <span className="rounded-full bg-accent/15 px-1.5 text-[9px] leading-4 font-semibold text-accent-text">Premium</span>
-      )}
       {caption && <span className="text-[9px] leading-3 text-text-muted">{caption}</span>}
     </button>
   );
