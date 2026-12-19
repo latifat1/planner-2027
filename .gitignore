@@ -46,3 +46,7 @@ e2e.local.json
 
 # Supabase CLI local cache
 supabase/.temp/
+
+.vercel
+.env*
+!.env.example
