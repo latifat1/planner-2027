@@ -1,7 +1,15 @@
 // npm test (node --test, native TypeScript type stripping: no dependency).
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { describeSchedule, formatNextRun, nextRunAt, parseSchedule } from "./reminder-schedule.ts";
+import {
+  AVAILABLE_CHANNELS,
+  DEFAULT_CHANNELS,
+  availableChannels,
+  describeSchedule,
+  formatNextRun,
+  nextRunAt,
+  parseSchedule,
+} from "./reminder-schedule.ts";
 
 const ABIDJAN = "Africa/Abidjan"; // UTC+0, no DST
 const PARIS = "Europe/Paris"; // UTC+1 / UTC+2 (DST from 28 March 2027)
@@ -133,5 +141,16 @@ describe("labels", () => {
   it("formatNextRun in the profile timezone", () => {
     assert.equal(formatNextRun("2026-12-06T18:00:00Z", ABIDJAN, NOW), "Dim. 6 déc. · 18h00");
     assert.equal(formatNextRun("2027-01-01T08:00:00Z", PARIS, NOW), "Ven. 1er janv. 2027 · 9h00");
+  });
+});
+
+describe("channels", () => {
+  it("only channels actually sent can be chosen (push: not yet)", () => {
+    assert.deepEqual(AVAILABLE_CHANNELS, ["email"]);
+    assert.ok(DEFAULT_CHANNELS.every((c) => AVAILABLE_CHANNELS.includes(c)));
+  });
+  it("availableChannels drops what is not sent", () => {
+    assert.deepEqual(availableChannels(["push"]), []);
+    assert.deepEqual(availableChannels(["push", "email", "whatsapp"]), ["email"]);
   });
 });

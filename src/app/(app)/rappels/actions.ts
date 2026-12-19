@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { userError } from "@/lib/errors";
 import { isTileColor } from "@/lib/goals";
 import { safeTimezone } from "@/lib/dates";
-import { AVAILABLE_CHANNELS, SUGGESTIONS, nextRunAt, parseSchedule, type SuggestionKey } from "@/lib/reminder-schedule";
+import { CHANNEL_LABELS, DEFAULT_CHANNELS, NO_CHANNEL_ERROR, SUGGESTIONS, availableChannels, nextRunAt, parseSchedule, type SuggestionKey } from "@/lib/reminder-schedule";
 import type { Profile, ReminderChannel, ReminderSchedule, TileColor } from "@/types/database";
 
 export type ReminderActionResult = { error?: string; id?: string };
@@ -72,12 +72,12 @@ function validate(input: ReminderInput, ready: boolean): { error: string } | { v
   if (!schedule) return { error: "Fréquence invalide : vérifie les jours et l'heure." };
   if (schedule.type === "monthly" && !ready) return { error: NEEDS_MIGRATION };
 
-  const channels = [...new Set(input.channels)].filter((c): c is ReminderChannel =>
-    (AVAILABLE_CHANNELS as string[]).includes(c),
-  );
-  if (!channels.length || channels.length !== new Set(input.channels).size) {
-    return { error: "Choisis au moins un canal : Notification ou E-mail." };
+  if (!Array.isArray(input.channels) || input.channels.some((c) => !Object.hasOwn(CHANNEL_LABELS, c))) {
+    return { error: "Canal inconnu." };
   }
+  // Channels not sent yet (push, WhatsApp…) are dropped: at least one real channel is required.
+  const channels = availableChannels(input.channels);
+  if (!channels.length) return { error: NO_CHANNEL_ERROR };
 
   let goal_id: string | null = null;
   let task_id: string | null = null;
@@ -203,7 +203,7 @@ export async function createSuggestion(key: string): Promise<ReminderActionResul
     title: s.title,
     color: s.color,
     schedule: s.schedule,
-    channels: ["push"],
+    channels: DEFAULT_CHANNELS,
     link: "",
     isInsistent: false,
   });

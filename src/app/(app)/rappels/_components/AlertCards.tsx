@@ -21,8 +21,8 @@ const hour = (t: string) => `${Number(t.slice(0, 2))}h${t.slice(3, 5) === "00" ?
 
 export function ChannelsCard() {
   const channels = [
-    { name: "Notification", status: "Disponible", on: true },
     { name: "E-mail", status: "Disponible", on: true },
+    { name: "Notification", status: "Bientôt disponible", on: false },
     { name: "WhatsApp", status: "Bientôt disponible", on: false },
   ];
   return (
@@ -42,7 +42,7 @@ export function ChannelsCard() {
         ))}
       </ul>
       <p className="mt-3 text-xs text-text-muted">
-        Les rappels par e-mail partent à l&apos;heure prévue. WhatsApp arrive bientôt.
+        Tes rappels partent par e-mail à l&apos;heure prévue. Les notifications et WhatsApp arrivent bientôt.
       </p>
       {process.env.NODE_ENV === "development" && <TestSendButton />}
     </section>

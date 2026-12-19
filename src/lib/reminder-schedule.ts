@@ -10,8 +10,19 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
 
-/** Channels that can be chosen today (WhatsApp / SMS / call: later). */
-export const AVAILABLE_CHANNELS: ReminderChannel[] = ["push", "email"];
+/**
+ * Channels actually sent today, the only ones that can be chosen. Push notifications,
+ * WhatsApp, SMS and calls: later ("Bientôt").
+ */
+export const AVAILABLE_CHANNELS: ReminderChannel[] = ["email"];
+/** Default channels of a new reminder. */
+export const DEFAULT_CHANNELS: ReminderChannel[] = ["email"];
+export const NO_CHANNEL_ERROR =
+  "Choisis au moins un canal disponible : pour l'instant, seul l'e-mail est envoyé (notifications et WhatsApp arrivent bientôt).";
+
+/** Keeps the available channels only (e.g. an old reminder saved with "push"). */
+export const availableChannels = (channels: readonly string[]): ReminderChannel[] =>
+  AVAILABLE_CHANNELS.filter((c) => channels.includes(c));
 export const CHANNEL_LABELS: Record<ReminderChannel, string> = {
   push: "Notification",
   email: "E-mail",

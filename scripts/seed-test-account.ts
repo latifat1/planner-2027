@@ -176,7 +176,7 @@ const reminderBase: (Omit<ReminderInsert, "next_run_at"> & { schedule: ReminderS
   {
     title: "Relire mon vision board",
     schedule: { type: "monthly", time: "09:00", day: 1 },
-    channels: ["push"],
+    channels: ["email"],
     color: "umber",
     goal_id: goalId("Lancer mon planner"),
   },
@@ -190,7 +190,7 @@ const reminderBase: (Omit<ReminderInsert, "next_run_at"> & { schedule: ReminderS
   {
     title: "Séance de sport",
     schedule: { type: "weekly", time: "06:30", days: [1, 3, 5] },
-    channels: ["push"],
+    channels: ["email"],
     color: "ocean",
     is_insistent: true,
     goal_id: goalId("Sport 3×/semaine"),
@@ -208,7 +208,7 @@ const reminderRows = reminderBase
   .filter((r) => remindersReady || r.schedule.type !== "monthly")
   .map(({ color, ...r }) => {
     const row = {
-      channels: ["push"] as ReminderInsert["channels"],
+      channels: ["email"] as ReminderInsert["channels"],
       is_insistent: false,
       is_active: true,
       goal_id: null,

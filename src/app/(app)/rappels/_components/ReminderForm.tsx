@@ -3,7 +3,17 @@
 import { useId, useState, useTransition } from "react";
 import { TILE_BG, TILE_COLORS, TILE_COLOR_LABELS } from "@/lib/goals";
 import { toIsoDate, zonedToday } from "@/lib/dates";
-import { CHANNEL_LABELS, formatNextRun, nextRunAt, parseSchedule, type ScheduleType } from "@/lib/reminder-schedule";
+import {
+  AVAILABLE_CHANNELS,
+  CHANNEL_LABELS,
+  DEFAULT_CHANNELS,
+  NO_CHANNEL_ERROR,
+  availableChannels,
+  formatNextRun,
+  nextRunAt,
+  parseSchedule,
+  type ScheduleType,
+} from "@/lib/reminder-schedule";
 import type { RemindersData, ReminderView } from "@/lib/reminders";
 import type { ReminderChannel, ReminderSchedule, TileColor } from "@/types/database";
 import { createReminder, deleteReminder, updateReminder } from "../actions";
@@ -27,12 +37,8 @@ const DAYS = [
   { n: 6, short: "S", long: "Samedi" },
   { n: 7, short: "D", long: "Dimanche" },
 ];
-const CHANNELS: { key: ReminderChannel; soon?: boolean }[] = [
-  { key: "push" },
-  { key: "email" },
-  { key: "whatsapp", soon: true },
-  { key: "sms", soon: true },
-];
+/** Shown channels; only AVAILABLE_CHANNELS can be ticked, the others say "Bientôt". */
+const CHANNELS: ReminderChannel[] = ["email", "push", "whatsapp", "sms"];
 
 const pill = (on: boolean) =>
   `rounded-full border px-3.5 py-2 text-sm transition ${
@@ -61,7 +67,11 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
   const [days, setDays] = useState<number[]>(s?.type === "weekly" ? s.days : [todayWeekday]);
   const [monthDay, setMonthDay] = useState<number | "last">(s?.type === "monthly" ? s.day : 1);
   const [time, setTime] = useState(s ? (s.type === "once" ? s.at.slice(11, 16) : s.time) : "09:00");
-  const [channels, setChannels] = useState<ReminderChannel[]>(reminder?.channels ?? ["push"]);
+  const [channels, setChannels] = useState<ReminderChannel[]>(() => {
+    // An old reminder saved with "push" only: suggest e-mail instead.
+    const kept = reminder ? availableChannels(reminder.channels) : [];
+    return kept.length ? kept : DEFAULT_CHANNELS;
+  });
   const [link, setLink] = useState(
     reminder?.task_id ? `task:${reminder.task_id}` : reminder?.goal_id ? `goal:${reminder.goal_id}` : "",
   );
@@ -90,6 +100,7 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!channels.length) return setError(NO_CHANNEL_ERROR);
     const input = { title, color, schedule: raw, channels, link, isInsistent: insistent };
     startTransition(async () => {
       const r = reminder ? await updateReminder(reminder.id, input) : await createReminder(input);
@@ -215,24 +226,27 @@ export function ReminderForm({ reminder, data, onDone }: Props) {
       <fieldset>
         <legend className="mb-2 text-sm font-medium text-text">Canaux</legend>
         <div className="grid grid-cols-2 gap-2">
-          {CHANNELS.map((c) => {
-            const on = channels.includes(c.key);
+          {CHANNELS.map((key) => {
+            const soon = !AVAILABLE_CHANNELS.includes(key);
+            const on = !soon && channels.includes(key);
             return (
               <label
-                key={c.key}
+                key={key}
                 className={`flex items-center gap-2.5 rounded-field border px-3 py-2.5 text-sm ${
-                  c.soon ? "cursor-not-allowed border-border text-text-muted" : "cursor-pointer border-border bg-surface has-[:checked]:border-text"
+                  soon ? "cursor-not-allowed border-border text-text-muted" : "cursor-pointer border-border bg-surface has-[:checked]:border-text"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={on}
-                  disabled={c.soon}
-                  onChange={() => setChannels(on ? channels.filter((x) => x !== c.key) : [...channels, c.key])}
+                  disabled={soon}
+                  onChange={() => setChannels(on ? channels.filter((x) => x !== key) : [...channels, key])}
                   className="size-4 accent-text"
                 />
-                <span className="min-w-0 flex-1">{CHANNEL_LABELS[c.key]}</span>
-                {c.soon && <span className="text-[11px] text-text-muted">Bientôt</span>}
+                <span className="min-w-0 flex-1 leading-tight">
+                  {CHANNEL_LABELS[key]}
+                  {soon && <span className="block text-[11px] text-text-muted">Bientôt</span>}
+                </span>
               </label>
             );
           })}
